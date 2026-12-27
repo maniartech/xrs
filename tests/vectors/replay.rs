@@ -13,7 +13,8 @@
 //! - A Rust panic is always a failure.
 //! - A ported function needs at least [`MIN_SUCCESS_VECTORS`] success
 //!   vectors. A function with fewer gets curated cases first (PORT-PLAN.md §4.3).
-//!   A function with no parameters has only one possible call, so one is enough.
+//!   A function with no parameters has only one possible call, so one vector
+//!   is enough, success or error.
 //! - A vector where Go panicked accepts any error: Rust must not panic, and
 //!   it can't reproduce Go's panic message.
 //! - A divergence that no ported vector uses, or whose vector matches Go
@@ -100,6 +101,7 @@ pub fn replay() {
 
     let (mut checked, mut seen) = (0, BTreeSet::new());
     let mut successes: BTreeMap<String, usize> = BTreeMap::new();
+    let mut vectors_of: BTreeMap<String, usize> = BTreeMap::new();
     for (i, line) in text.lines().enumerate() {
         let v: J = serde_json::from_str(line).unwrap();
         let name = v["fn"].as_str().unwrap();
@@ -111,6 +113,7 @@ pub fn replay() {
         if v.get("ok").is_some() && !varies {
             *successes.entry(name.to_owned()).or_default() += 1;
         }
+        *vectors_of.entry(name.to_owned()).or_default() += 1;
         let is_ported = ported.contains(name);
         if let Some(c) = counts.get_mut(package(name)) {
             c.vectors += 1;
@@ -175,11 +178,16 @@ pub fn replay() {
         }
     }
     for f in &ported {
-        let n = successes.get(f).copied().unwrap_or(0);
         let nullary = dispatch_gen::PARAMS
             .iter()
             .any(|(name, params)| name == f && params.is_empty());
-        let need = if nullary { 1 } else { MIN_SUCCESS_VECTORS };
+        // A function without parameters has one possible call, and its one
+        // vector may be an error (calc.Aggregate always fails).
+        let (n, need) = if nullary {
+            (vectors_of.get(f).copied().unwrap_or(0), 1)
+        } else {
+            (successes.get(f).copied().unwrap_or(0), MIN_SUCCESS_VECTORS)
+        };
         if !NONDETERMINISTIC.contains(&f.as_str()) && n < need {
             failures.push(format!(
                 "{f}: only {n} success vectors (need {need}); add curated cases before porting it"

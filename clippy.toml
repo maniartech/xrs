@@ -1,3 +1,7 @@
 allow-unwrap-in-tests = true
 allow-expect-in-tests = true
 allow-indexing-slicing-in-tests = true
+# Rust's float sum starts at -0.0 (an empty or all -0 sum is -0), Go's at 0.
+disallowed-methods = [
+    { path = "core::iter::Iterator::sum", reason = "f64 sums start at -0.0 in Rust but 0 in Go; use fold(0.0, |s, x| s + x)" },
+]

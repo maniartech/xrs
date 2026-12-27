@@ -19,23 +19,25 @@ The license itself is still deferred.
 | X2 uexl-rs wiring | done: `native` backend, REPL `xlib-native`, curated cases, differential test (§3.3, §4.3) |
 | X3 logical + information | done: 26 functions, all 396 vectors; 530k random calls match Go |
 | Re-record from #33 | done: uexl-rs `c08b39d` builds xlib from `../x-fixes`; 4,239 vectors, 7 new names stubbed, NA's code applied |
-| X4 calc | next |
+| X4 calc | done: 69 functions, all 827 vectors; 270k random calls match Go; `xrs::host::set_rng` (§4.4) |
+| X5 text | next |
 
 The table from `cargo test --test vectors -- --nocapture`:
 
 | Package | Functions ported | Vectors gated |
 |---|---|---|
-| calc | 0/69 | 0/790 |
+| calc | 69/69 | 827/827 |
 | datetime | 0/28 | 0/252 |
 | engineering | 0/55 | 0/603 |
 | finance | 0/62 | 0/842 |
 | information | 14/14 | 227/227 |
 | logical | 12/12 | 169/169 |
-| statistics | 0/91 | 0/1022 |
+| statistics | 0/91 | 0/1029 |
 | text | 0/29 | 0/334 |
-| **all** | **26/360** | **396/4239** |
+| **all** | **95/360** | **1223/4283** |
 
-The vectors are from xlib `4740c9c`, synced from uexl-rs `8135ce2` (`tests/data/VERSION`).
+The vectors are from xlib `56edfeb` (PR #33's branch), synced from uexl-rs `6f7c2ba`
+(`tests/data/VERSION`).
 
 The goal: xrs becomes a pure-Rust copy of xlib (`maniartech/x`, the Go Excel-function
 library). It has the same public API as uexl-rs's `xlib` crate, so `xlib::uexl_lib::XlLib`,
@@ -266,6 +268,11 @@ can't just read the system clock. Add a `xrs::host` hook:
 - on native the defaults are the system clock and a small built-in PRNG;
 - in the browser `uexl-wasm` installs `Date.now` and `Math.random`.
 
+**Done in X4 (the RNG half):** `xrs::host::set_rng(fn() -> f64)`, defaulting to SplitMix64
+seeded from `RandomState` (a fixed seed on `wasm32-unknown-unknown`), and `tests/host.rs`.
+`set_clock` comes with `Now`/`Today` in X6. uexl-wasm installing `Math.random` (and later
+`Date.now`) is part of X10, when the playground switches to the native backend.
+
 ### 4.5 The 4 callback functions
 
 `SumIf`, `AverageIf`, `MaxIf` and `CountIf` are easy in Rust: `impl Fn(f64) -> bool`. xrs
@@ -286,7 +293,7 @@ that explains the Rust idioms with Go comparisons. Drop the notes if you don't w
 | **X2** | **uexl-rs wiring** | – | §3.3: `go`/`native` features, free-function bridge, generic `codec.rs`, curated-cases flag, `differential.rs`. Done early so every later step gets the fuzzer and the REPL. |
 | **X3** | **logical + information** | ~490 | 26 functions. All 385 vectors are successes, and they test the `any`/`Value` handling every later step relies on. A good first real step. |
 | **X4** | **calc** | ~2,000 | 66 functions: rounding family, trig, combinatorics, roman/base (reuse old xrs where it matches), matrix (§7.2), `Sequence`/`MUnit` size caps, rand (§4.4). Curated cases first for `MMult`, `SUMXMY2`, `SumX2MY2`, `SumX2PY2`. |
-| **X5** | **text** | ~1,150 | 29 functions. Go strings are bytes; positions in xlib are runes or bytes depending on the function, so check each one. 33 panic vectors (Mid/Right/Replace/Search) become errors. `Find` needs curated cases. |
+| **X5** | **text** | ~1,150 | 29 functions. Go strings are bytes; positions in xlib are runes or bytes depending on the function, so check each one. #33 turned the 33 panic vectors (Mid/Right/Replace/Search) into errors and answers. `Find` needs curated cases. |
 | **X6** | **engineering** | ~1,350 | 54 functions: base conversions (`go_int` matters here: `Dec2Bin(Inf)`), bit ops, complex numbers (Go's `math/cmplx`; port the functions used), Bessel (`Jn`/`Yn` via `src/go/math/`, plus xlib's own series), `Convert`. |
 | **X7** | **datetime** | ~1,350 | 26 functions. `time.Time` ⇄ Unix ms UTC, `AddDate` (overflow rules!), `DateValue`/`TimeValue` parsing, workday functions. Reuse uexl-rs's ported gotime where it fits. Curated cases for `DateDif`, `TimeValue`, `WorkDayIntl`, `NetworkDaysIntl`. |
 | **X8** | **statistics** | ~3,900 + gonum | 91 functions, the biggest step. Split it in two: **X8a** descriptive, ranking, regression and forecast functions; **X8b** distributions, using `special/` (§7.3). 21 functions need curated cases first (`Forecast*`, `Slope`, `Intercept`, `Pearson`, `Covariance*`, …). |
@@ -330,7 +337,12 @@ names, no call panics, nothing varies). Both crates have `ErrorCode::NotAvailabl
 ### 6.2 Panics
 
 xrs never panics; whatever Go panicked on becomes an `Err`. Under A this needs no rule,
-because #33 already returns errors with real codes and the vectors record them. Under B or
+because #33 already returns errors with real codes and the vectors record them.
+
+**Since X4:** a few calls still panic in Go after #33 (an integer division by zero in
+`MultiNomial` and `CombinA` once a factorial wraps to 0, input gonum rejects in `MMult`, a
+negative size in `RandArray`). xrs returns `ErrorCode::Panic` with Go's panic message for
+them (`Error::go_panic`), as the cgo backend does, so the two backends print the same. Under B or
 C, a `panic` vector allows any `Err` (`expect = "any-error"`, which the replay applies to
 all panic vectors automatically).
 
@@ -410,6 +422,11 @@ Only `MMult` uses gonum (`mat.Dense.Mul`). `MDeterm`, `MInverse` (cofactors over
 For `MMult`, gonum's pure-Go `Dgemm` adds up each `c[i][j]` in ascending `k` with no FMA. A
 triple loop in that order should give the same bits. It has no success vectors today, so it
 needs curated cases (including sizes above gonum's 64 block size) before it can be ported.
+
+**Done in X4.** Two more details from gonum's source: the kernel skips an `a[i][k]` of 0
+(so `0 × Inf` adds nothing), and `NewDense` reshapes ragged rows whose total is
+`rows × cols`. Both are copied and pinned by curated cases, including a 65×70 by 70×65
+product on gonum's parallel path, which keeps the per-cell order. Learning note 05 §3.
 
 No Rust linear-algebra crate is needed. `nalgebra` and `faer` sum in a different order, and
 their results would drift.

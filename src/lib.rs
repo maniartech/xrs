@@ -35,6 +35,7 @@ pub mod finance;
 // Used by the packages as they're ported; until then some items are unused.
 #[allow(dead_code)]
 mod go;
+pub mod host;
 pub mod information;
 #[allow(dead_code)]
 mod internal;

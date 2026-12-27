@@ -28,8 +28,11 @@ impl std::error::Error for Error {}
 
 /// xlib's error codes (`core.ErrorCode` in Go).
 ///
-/// [`ErrorCode::Panic`] exists so the type matches the `xlib` crate's; xrs
-/// never returns it.
+/// [`ErrorCode::Panic`] marks a call that panics in Go. maniartech/x#33
+/// removed xlib's known panics, but a few remain (an integer division by
+/// zero in `calc.MultiNomial`, a matrix gonum rejects in `calc.MMult`). For
+/// those xrs returns `Panic` with Go's panic message, as the `xlib` crate's
+/// cgo backend does, so the two backends agree.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 #[non_exhaustive]
 pub enum ErrorCode {
@@ -57,7 +60,7 @@ pub enum ErrorCode {
     NotAvailable,
     /// A plain Go error without an xlib code.
     Unspecified,
-    /// In the `xlib` crate: the Go code panicked. xrs never returns it.
+    /// The Go code panics on this call; the message is Go's.
     Panic,
     /// A code this version doesn't know.
     Other(String),
@@ -165,6 +168,15 @@ impl Error {
     /// Go `core.ErrNotImplemented`.
     pub(crate) fn not_implemented() -> Self {
         Self::new(ErrorCode::NotImplemented, "function not implemented")
+    }
+
+    /// A call that panics in Go, with the message Go's `recover` prints:
+    /// `runtime error: integer divide by zero`, `mat: dimension mismatch`.
+    pub(crate) fn go_panic(message: &str) -> Self {
+        Self {
+            code: ErrorCode::Panic,
+            message: message.to_owned(),
+        }
     }
 
     /// The error every not-yet-ported function returns. Its message differs
