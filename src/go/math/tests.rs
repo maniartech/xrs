@@ -62,7 +62,30 @@ fn table() -> Vec<(&'static str, usize, usize, Call)> {
         ("jn", 2, 1, |a| vec![jn(a[0] as i64, a[1])]),
         ("yn", 2, 1, |a| vec![yn(a[0] as i64, a[1])]),
         ("atan2", 2, 1, |a| vec![atan2(a[0], a[1])]),
+        ("csin", 2, 2, |a| c1(cmplx::csin, a)),
+        ("ccos", 2, 2, |a| c1(cmplx::ccos, a)),
+        ("csinh", 2, 2, |a| c1(cmplx::csinh, a)),
+        ("ccosh", 2, 2, |a| c1(cmplx::ccosh, a)),
+        ("ctan", 2, 2, |a| c1(cmplx::ctan, a)),
+        ("ccot", 2, 2, |a| c1(cmplx::ccot, a)),
+        ("clog", 2, 2, |a| c1(cmplx::clog, a)),
+        ("clog10", 2, 2, |a| c1(cmplx::clog10, a)),
+        ("cdiv", 4, 2, |a| c2(cmplx::div, a)),
+        ("cmul", 4, 2, |a| c2(cmplx::mul, a)),
     ]
+}
+
+fn c1(f: fn(crate::Complex) -> crate::Complex, a: &[f64]) -> Vec<f64> {
+    let z = f(crate::Complex { re: a[0], im: a[1] });
+    vec![z.re, z.im]
+}
+
+fn c2(f: fn(crate::Complex, crate::Complex) -> crate::Complex, a: &[f64]) -> Vec<f64> {
+    let z = f(
+        crate::Complex { re: a[0], im: a[1] },
+        crate::Complex { re: a[2], im: a[3] },
+    );
+    vec![z.re, z.im]
 }
 
 fn dir() -> String {

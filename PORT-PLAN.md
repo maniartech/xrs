@@ -21,7 +21,8 @@ The license itself is still deferred.
 | Re-record from #33 | done: uexl-rs `c08b39d` builds xlib from `../x-fixes`; 4,239 vectors, 7 new names stubbed, NA's code applied |
 | X4 calc | done: 69 functions, all 827 vectors; 810k random calls match Go; `xrs::host::set_rng` (§4.4) |
 | X5 text | done: 29 functions, all 373 vectors; 356k random calls match Go; Go's byte strings and case mapping in `src/go/strings.rs` |
-| X6 engineering | next |
+| X6 engineering | done: 55 functions, all 656 vectors; 664k random calls match Go; Go's `math/cmplx` and complex `/` in `src/go/math/cmplx.rs` |
+| X7 datetime | next |
 
 The table from `cargo test --test vectors -- --nocapture`:
 
@@ -29,15 +30,15 @@ The table from `cargo test --test vectors -- --nocapture`:
 |---|---|---|
 | calc | 69/69 | 827/827 |
 | datetime | 0/28 | 0/252 |
-| engineering | 0/55 | 0/603 |
+| engineering | 55/55 | 656/656 |
 | finance | 0/62 | 0/842 |
 | information | 14/14 | 227/227 |
 | logical | 12/12 | 169/169 |
 | statistics | 0/91 | 0/1029 |
 | text | 29/29 | 373/373 |
-| **all** | **124/360** | **1596/4322** |
+| **all** | **179/360** | **2252/4375** |
 
-The vectors are from xlib `56edfeb` (PR #33's branch), synced from uexl-rs `2eef0ef`
+The vectors are from xlib `56edfeb` (PR #33's branch), synced from uexl-rs `1a73540`
 (`tests/data/VERSION`).
 
 The goal: xrs becomes a pure-Rust copy of xlib (`maniartech/x`, the Go Excel-function
@@ -408,8 +409,10 @@ own answers depend on the CPU (4.8% of `exp` results change without FMA). xrs co
 FMA path with `f64::mul_add`, which is exact on every target. `Hypot` is assembly on amd64
 too, and was ported the same way. No `ulp:N` entries were needed.
 
-Still to port: **`math/cmplx`**, which engineering (X6) uses (`Sin`, `Cos`, `Tan`, `Cot`,
-`Sinh`, `Cosh`, `Log`, `Log10`, `Conj`). It is built on the functions above.
+`math/cmplx` (X6) is ported for the functions engineering calls (`Sin`, `Cos`, `Tan`,
+`Cot`, `Sinh`, `Cosh`, `Log`, `Log10`), with Go's complex `*` and `/` (`runtime.complex128div`).
+They are checked bit for bit against Go in `tests/data/go/math/c*.bin`, on x86-64 and
+wasm32, including inputs that reach `Tan`/`Cot`'s series and its Payne–Hanek reduction.
 
 If a function can't be made bit-exact cheaply, it gets a `ulp:N` entry in
 `divergences.toml` with the spike's numbers as the reason. That's an exception for one

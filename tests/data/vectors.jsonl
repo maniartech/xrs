@@ -4270,6 +4270,59 @@
 {"args":["1.9","2.5","-1","0.5"],"fn":"calc.Sequence","note":"rows and columns are truncated","ok":[[["-1","-0.5"]]],"src":"curated"}
 {"args":["NaN","2","1","1"],"fn":"calc.Sequence","note":"NaN rows give an empty matrix","ok":[[]],"src":"curated"}
 {"args":["2","2","1e16","1"],"fn":"calc.Sequence","note":"1e16 + 1 rounds back to 1e16","ok":[[["1e+16","1e+16"],["1e+16","1e+16"]]],"src":"curated"}
+{"args":["1","lbm","g"],"fn":"engineering.Convert","note":"mass","ok":["453.59237"],"src":"curated"}
+{"args":["2.5","mi","m"],"fn":"engineering.Convert","note":"distance","ok":["4023.36"],"src":"curated"}
+{"args":["90","min","hr"],"fn":"engineering.Convert","note":"time","ok":["1.5"],"src":"curated"}
+{"args":["10","m/s","mph"],"fn":"engineering.Convert","note":"speed","ok":["22.369362920544024"],"src":"curated"}
+{"args":["1","N","N"],"fn":"engineering.Convert","note":"force, same unit","ok":["1"],"src":"curated"}
+{"args":["1","atm","psi"],"fn":"engineering.Convert","note":"pressure","ok":["14.695948775872306"],"src":"curated"}
+{"args":["1","cal","J"],"fn":"engineering.Convert","note":"energy","ok":["4.1868"],"src":"curated"}
+{"args":["100","C","F"],"fn":"engineering.Convert","note":"temperature","ok":["212"],"src":"curated"}
+{"args":["0","K","Rank"],"fn":"engineering.Convert","ok":["0"],"src":"curated"}
+{"args":["-40","F","Reau"],"fn":"engineering.Convert","ok":["-32"],"src":"curated"}
+{"args":["1","gal","l"],"fn":"engineering.Convert","note":"volume","ok":["3.785411784"],"src":"curated"}
+{"args":["1","m3","l"],"fn":"engineering.Convert","note":"xlib maps m3 to the cubic light-year factor","ok":["8.46787e+50"],"src":"curated"}
+{"args":["16","bit","byte"],"fn":"engineering.Convert","note":"information","ok":["2"],"src":"curated"}
+{"args":["1","g","m"],"err":{"code":"invalid-input","message":"[invalid-input] invalid input"},"fn":"engineering.Convert","note":"different categories","src":"curated"}
+{"args":["1","kg","g"],"err":{"code":"invalid-input","message":"[invalid-input] invalid input"},"fn":"engineering.Convert","note":"no prefixes","src":"curated"}
+{"args":["NaN","ft","in"],"fn":"engineering.Convert","ok":["NaN"],"src":"curated"}
+{"args":["1","x","g"],"fn":"engineering.ConvertMass","note":"unknown units read as 0","ok":["0"],"src":"curated"}
+{"args":["1","g","x"],"fn":"engineering.ConvertMass","ok":["+Inf"],"src":"curated"}
+{"args":["7","x","x"],"fn":"engineering.ConvertForce","note":"same unit returns the number, even unknown","ok":["7"],"src":"curated"}
+{"args":["7","x","p"],"fn":"engineering.ConvertPressure","ok":["0"],"src":"curated"}
+{"args":["50","x","C"],"fn":"engineering.ConvertTemperature","note":"unknown from-unit is 0 C","ok":["0"],"src":"curated"}
+{"args":["50","C","x"],"fn":"engineering.ConvertTemperature","note":"unknown to-unit gives Reaumur","ok":["40"],"src":"curated"}
+{"args":["12"],"fn":"engineering.Bin2Dec","note":"digit 2 is not binary: parse error, 0","ok":[0],"src":"curated"}
+{"args":["-101"],"fn":"engineering.Bin2Dec","ok":[-5],"src":"curated"}
+{"args":["1e19"],"fn":"engineering.Bin2Dec","note":"int(1e19) is MinInt64","ok":[0],"src":"curated"}
+{"args":["777777777777777777"],"fn":"engineering.Oct2Dec","ok":[0],"src":"curated"}
+{"args":["8000000000000000"],"fn":"engineering.Hex2Dec","note":"overflow gives MaxInt64","ok":["9.223372036854776e+18"],"src":"curated"}
+{"args":["-ff"],"fn":"engineering.Hex2Dec","ok":["-255"],"src":"curated"}
+{"args":["0x1F"],"fn":"engineering.Hex2Dec","note":"no prefix in base 16","ok":["0"],"src":"curated"}
+{"args":["-5"],"fn":"engineering.Dec2Bin","note":"a sign, not two's complement","ok":["-101"],"src":"curated"}
+{"args":["-1e300"],"fn":"engineering.Dec2Hex","note":"int(-1e300) is MinInt64","ok":["-8000000000000000"],"src":"curated"}
+{"args":["777777777777777777"],"fn":"engineering.Oct2Hex","note":"through float64","ok":["0"],"src":"curated"}
+{"args":["140737488355327","52"],"fn":"engineering.BitLShift","note":"high bits are lost","ok":["-4.503599627370496e+15"],"src":"curated"}
+{"args":["5","-2"],"fn":"engineering.BitLShift","note":"negative shifts right","ok":["1"],"src":"curated"}
+{"args":["5","-0.5"],"fn":"engineering.BitRShift","ok":["5"],"src":"curated"}
+{"args":["5","53"],"err":{"code":"invalid-input","message":"[invalid-input] invalid input"},"fn":"engineering.BitRShift","src":"curated"}
+{"args":["281474976710655","3.9"],"fn":"engineering.BitAnd","ok":["3"],"src":"curated"}
+{"args":["281474976710656","1"],"err":{"code":"invalid-input","message":"[invalid-input] invalid input"},"fn":"engineering.BitXOR","note":"2^48 is out of range","src":"curated"}
+{"args":[["1","1"],["-0","0"]],"err":{"code":"divide-by-zero","message":"[divide-by-zero] cannot divide by 0"},"fn":"engineering.IMDiv","src":"curated"}
+{"args":[["+Inf","1"],["2","3"]],"fn":"engineering.IMDiv","ok":[["+Inf","-Inf"]],"src":"curated"}
+{"args":[["1","2"],["+Inf","3"]],"fn":"engineering.IMDiv","ok":[["0","0"]],"src":"curated"}
+{"args":[["1.5707963267948966","1e-9"]],"fn":"engineering.IMTan","note":"Tan's series near pi/2","ok":[["61.232339957367344","9.999999999999963e+08"]],"src":"curated"}
+{"args":[["1e17","1e-12"]],"fn":"engineering.IMTan","note":"Payne-Hanek reduction","ok":[["0.5245624309025501","1.2751657439143925e-12"]],"src":"curated"}
+{"args":[["3.141592653589793","1e-10"]],"fn":"engineering.IMCot","ok":[["-12246.467991455147","-9.999999999985003e+09"]],"src":"curated"}
+{"args":[["-1","-0"]],"fn":"engineering.IMLN","ok":[["0","-3.141592653589793"]],"src":"curated"}
+{"args":[[["+Inf","0"],["0","1"]]],"fn":"engineering.IMProduct","ok":[["NaN","+Inf"]],"src":"curated"}
+{"args":[["1e200","1e200"]],"fn":"engineering.ImAbs","note":"overflows: not hypot","ok":["+Inf"],"src":"curated"}
+{"args":["1","NaN"],"fn":"engineering.BesselI","ok":["NaN"],"src":"curated"}
+{"args":["30","0"],"fn":"engineering.BesselI","ok":["7.816722978239775e+11"],"src":"curated"}
+{"args":["2.5",-3],"fn":"engineering.BesselJ","ok":["-0.21660039103911358"],"src":"curated"}
+{"args":["0",2],"fn":"engineering.BesselY","ok":["-Inf"],"src":"curated"}
+{"args":["-0"],"fn":"engineering.ErfPrecise","ok":["9.999999717180685e-10"],"src":"curated"}
+{"args":["NaN","1"],"fn":"engineering.GetStep","ok":[0],"src":"curated"}
 {"args":[true,{"map":[["b",{"num":"1"}],["a",{"num":"2"}],["b",{"num":"3"}]]},null],"fn":"logical.If","note":"a map comes back from Go deduplicated (last wins) and sorted","ok":[{"map":[["a",{"num":"2"}],["b",{"num":"3"}]]}],"src":"curated"}
 {"args":[false,null,[{"map":[["c",null],["a",{"map":[["z",true],["y",false]]}]]}]],"fn":"logical.If","note":"nested maps are normalised too","ok":[[{"map":[["a",{"map":[["y",false],["z",true]]}],["c",null]]}]],"src":"curated"}
 {"args":[{"error":{"code":"divide-by-zero","message":"division by zero"}},{"map":[["c",null],["a",null]]}],"fn":"logical.IfError","note":"the fallback map comes back sorted","ok":[{"map":[["a",null],["c",null]]}],"src":"curated"}

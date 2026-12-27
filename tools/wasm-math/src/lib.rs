@@ -2,7 +2,15 @@
 
 #![allow(dead_code, unused_imports)]
 mod go;
+use go::math::cmplx::{ccos, ccosh, ccot, clog, clog10, csin, csinh, ctan, div, mul};
 use go::math::*;
+
+/// `go::math::cmplx` uses xrs's `Complex`; this is the same struct.
+#[derive(Debug, Clone, Copy, PartialEq, Default)]
+pub struct Complex {
+    pub re: f64,
+    pub im: f64,
+}
 
 /// Output `k` of function `id` at (a, b); ids follow the list in run.mjs.
 #[unsafe(no_mangle)]
@@ -54,6 +62,23 @@ pub extern "C" fn call(id: u32, a: f64, b: f64, k: u32) -> f64 {
         36 => y1(a),
         37 => jn(a as i64, b),
         38 => yn(a as i64, b),
+        39..=46 => {
+            let f = [csin, ccos, csinh, ccosh, ctan, ccot, clog, clog10][(id - 39) as usize];
+            let z = f(Complex { re: a, im: b });
+            if k == 0 { z.re } else { z.im }
+        }
         _ => f64::NAN,
     }
+}
+
+/// Output `k` of the complex operator `id` (47: `/`, 48: `*`) at (a+bi, c+di).
+#[unsafe(no_mangle)]
+pub extern "C" fn call4(id: u32, a: f64, b: f64, c: f64, d: f64, k: u32) -> f64 {
+    let (x, y) = (Complex { re: a, im: b }, Complex { re: c, im: d });
+    let z = match id {
+        47 => div(x, y),
+        48 => mul(x, y),
+        _ => return f64::NAN,
+    };
+    if k == 0 { z.re } else { z.im }
 }

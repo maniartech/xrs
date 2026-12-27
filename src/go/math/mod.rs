@@ -22,6 +22,7 @@
 
 mod atan;
 mod bits;
+pub(crate) mod cmplx;
 mod erf;
 mod exp;
 mod gamma;
