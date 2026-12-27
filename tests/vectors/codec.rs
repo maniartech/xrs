@@ -1,6 +1,10 @@
 //! Decoding the vector file's arguments and comparing results with it.
 //! The format is described in `xlib-ffi/cmd/vectors/main.go`.
 
+//!
+//! The including file names the backend under test `xl` (`xlib`,
+//! `xlib::wire` or `xrs`), so the same file works for all three.
+
 use super::xl::{Complex, Error, ErrorCode, Value};
 use serde_json::Value as J;
 
@@ -247,5 +251,97 @@ pub fn same(got: &Got, want: &J) -> bool {
         Got::ErrVal(None) => want.is_null(),
         Got::ErrVal(Some(e)) => same_error(e, want),
         Got::Value(v) => same_value(v, want),
+    }
+}
+
+/// A call's outcome against a vector's `ok` or `err` (whichever it has).
+/// With `varies`, only the number of results is compared.
+#[allow(dead_code)] // xrs's replay compares in its own way
+pub fn matches(got: &Outcome, line: &J, varies: bool) -> bool {
+    match (got, line.get("ok"), line.get("err")) {
+        (Ok(results), Some(want), None) => want.as_array().is_some_and(|want| {
+            want.len() == results.len()
+                && (varies || results.iter().zip(want).all(|(g, w)| same(g, w)))
+        }),
+        (Err(e), None, Some(want)) => same_error(e, want),
+        _ => false,
+    }
+}
+
+// ----- encoding outcomes -----
+//
+// The vector file's encoding of an outcome, so a result from one backend can
+// be checked against another's with `matches` (differential.rs). Floats are
+// written in Rust's shortest form, which `float` parses back to the same
+// bits; Go would write `1e-09` where Rust writes `1e-9`.
+
+/// `{"ok":[...]}` or `{"err":{"code":...,"message":...}}`.
+#[allow(dead_code)] // only differential.rs encodes
+pub fn encode(o: &Outcome) -> J {
+    match o {
+        Ok(results) => serde_json::json!({ "ok": results.iter().map(enc_got).collect::<Vec<_>>() }),
+        Err(e) => serde_json::json!({ "err": enc_error(e) }),
+    }
+}
+
+#[allow(dead_code)]
+fn enc_f64(v: f64) -> J {
+    J::String(if v.is_nan() {
+        "NaN".to_owned()
+    } else if v == f64::INFINITY {
+        "+Inf".to_owned()
+    } else if v == f64::NEG_INFINITY {
+        "-Inf".to_owned()
+    } else {
+        format!("{v:?}")
+    })
+}
+
+#[allow(dead_code)]
+fn enc_f64s(v: &[f64]) -> J {
+    J::Array(v.iter().map(|x| enc_f64(*x)).collect())
+}
+
+#[allow(dead_code)]
+fn enc_error(e: &Error) -> J {
+    serde_json::json!({ "code": e.code.as_go(), "message": e.message })
+}
+
+#[allow(dead_code)]
+fn enc_got(g: &Got) -> J {
+    match g {
+        Got::F64(v) => enc_f64(*v),
+        Got::I64(v) | Got::Time(v) => J::from(*v),
+        Got::Bool(v) => J::Bool(*v),
+        Got::Str(v) => J::String(v.clone()),
+        Got::Complex(c) => enc_f64s(&[c.re, c.im]),
+        Got::F64s(v) => enc_f64s(v),
+        Got::Strs(v) => J::Array(v.iter().cloned().map(J::String).collect()),
+        Got::Jagged(v) => J::Array(v.iter().map(|r| enc_f64s(r)).collect()),
+        Got::ErrVal(None) => J::Null,
+        Got::ErrVal(Some(e)) => enc_error(e),
+        Got::Value(v) => enc_value(v),
+    }
+}
+
+/// The tagged form of a Go `any`, the inverse of `d_value`.
+#[allow(dead_code)]
+fn enc_value(v: &Value) -> J {
+    use serde_json::json;
+    match v {
+        Value::Null => J::Null,
+        Value::Bool(b) => J::Bool(*b),
+        Value::Str(s) => J::String(s.clone()),
+        Value::Number(n) => json!({ "num": enc_f64(*n) }),
+        Value::Int(i) => json!({ "int": i }),
+        Value::DateTime(ms) => json!({ "time": ms }),
+        Value::Error { code, message } => {
+            json!({ "error": { "code": code.as_go(), "message": message } })
+        }
+        Value::Array(items) => J::Array(items.iter().map(enc_value).collect()),
+        Value::Map(pairs) => json!({
+            "map": pairs.iter().map(|(k, v)| json!([k, enc_value(v)])).collect::<Vec<_>>()
+        }),
+        Value::Other { go_type, text } => json!({ "other": { "type": go_type, "text": text } }),
     }
 }

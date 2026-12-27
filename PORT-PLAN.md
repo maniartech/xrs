@@ -1,7 +1,6 @@
 # xrs: plan for a native Rust port of xlib
 
-Status: **plan only, nothing started.** Written 2026-12-27. Nothing here is committed or
-pushed.
+Written 2026-12-27. Steps are committed locally, one commit each; nothing is pushed.
 
 **Decided 2026-12-27:**
 - **Baseline:** port against PR maniartech/x#33 and match Go exactly (§6, option A).
@@ -17,7 +16,8 @@ The license itself is still deferred.
 | X0 Scaffold | done (`2f265c2`) |
 | X1a Go runtime basics, `core` errors, `internal/utils` | done (`d0ef772`) |
 | X1b Go's `math` package | done: 39 functions bit-exact with Go amd64, on x86-64 and wasm32 (§7.1) |
-| X2 uexl-rs wiring | next |
+| X2 uexl-rs wiring | done: `native` backend, REPL `xlib-native`, curated cases, differential test (§3.3, §4.3) |
+| X3 logical + information | next |
 
 The table from `cargo test --test vectors -- --nocapture`:
 
@@ -166,13 +166,20 @@ Value, Complex};`, the same way wasm32 today does `pub use wire::{calc, …}`.
 xlib::Value` and `impl TryFrom<xlib::Value> for uexl::Value`. With `native`, `Value` is
 `xrs::Value`. Then both types come from other crates, and Rust doesn't allow that impl in
 `xlib`. Fix: turn the two impls into free functions, `uexl_lib::from_uexl` and
-`uexl_lib::to_uexl`, and update the generator (35 call sites in `uexl_lib_gen.rs`).
-Nothing outside the `xlib` crate uses those impls; I checked uexl-wasm and the REPL.
+`uexl_lib::to_uexl`. (Done in X2: only four call sites used the impls, all in
+`uexl_lib.rs`, plus one test; the generated code never did.)
 
 Then:
-- REPL: `cargo run -p uexl-repl --features xlib,xlib/native`.
-- Playground: `uexl-wasm` uses `xlib/native` instead of `xlib/wire`, and stops loading the
-  TinyGo module.
+- REPL: `cargo run -p uexl-repl --features xlib-native` (no Go needed).
+- Playground (X10): `uexl-wasm` uses `xlib/native` instead of `xlib/wire`, and stops
+  loading the TinyGo module.
+
+**Done in X2:** the features above, with `xlib/build.rs` turning them into one
+`cfg(xlib_backend = "native" | "cgo" | "wire")`; `native` builds for wasm32 without Go.
+All 353 generated `XL_*` adapters compile against xrs, so its stubs' signatures match. See
+`docs/learning/03-uexl-wiring.md`. **Cost:** uexl-rs now needs `../xrs` to build at all
+(Cargo reads optional path dependencies too), which has to be solved before uexl-rs is
+pushed.
 - **Unported functions just return `not-implemented`,** so you can turn on `native` early
   and watch it fill in.
 
@@ -233,6 +240,16 @@ These changes are in uexl-rs, which is yours. Nothing changes in xlib.
 3. **Record the vectors the same way every time:** on amd64 with the default `GOAMD64=v1`.
    With v3, Go fuses `x*y+z` into FMA instructions and the last bits change. Rust never
    fuses. Write this down in `xlib-ffi/README.md`.
+
+**Done in X2.** The `-cases` flag (default directory `cases`; none exist yet) and the
+README note. The differential test is `xlib/tests/differential/`:
+`cargo test -p xlib --test differential -- --ignored`, with `XRS_DIFF_FNS`,
+`XRS_DIFF_CASES` and `XRS_DIFF_SEED`. A watchdog ends the run and names the call when a
+Go call runs past 10 s. Random arguments found calls the grid never makes that take
+forever: `BesselJ`/`BesselY` with a huge order, `ExponDist`, `PoissonDist` and
+`NegBinomDist` with large arguments, and an xlib bug: `BinomDistRange` never returns when
+`x1` is below -2^53 (`x++` stops changing it) and accepts a NaN probability. PR #33
+doesn't fix that one.
 
 ### 4.4 Functions vectors can't check
 
