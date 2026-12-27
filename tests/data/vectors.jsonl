@@ -4581,6 +4581,94 @@
 {"args":["0",["3","-0.0","0","NaN","1","0","-0.0","2","9","8","7","6","5","4"],[]],"fn":"statistics.RankAvg","note":"zeros tie at ranks 2-5, after the NaN","ok":["3.5"],"src":"curated"}
 {"args":["2",["3","NaN","1","2","2"],["1"]],"fn":"statistics.RankAvg","note":"descending: NaN last","ok":["2.5"],"src":"curated"}
 {"args":[["1","2","3","NaN","4","5"],["2","NaN","4"]],"fn":"statistics.Frequency","note":"NaN bins sort first and match nothing","ok":[["0","2","2","2"]],"src":"curated"}
+{"args":["2","8","10",true,"1","3"],"fn":"statistics.BetaDist","note":"Excel's example","ok":["0.6854705810546874"],"src":"curated"}
+{"args":["2","8","10",false,"1","3"],"fn":"statistics.BetaDist","note":"Excel's example, density","ok":["1.4837646484375002"],"src":"curated"}
+{"args":["0.3","0.5","0.5",true,"0","1"],"fn":"statistics.BetaDist","note":"a, b < 1: Incbet's power series","ok":["0.36901011956554536"],"src":"curated"}
+{"args":["0.9","2","3",true,"0","1"],"fn":"statistics.BetaDist","note":"past the mean: Incbet swaps a and b","ok":["0.9963"],"src":"curated"}
+{"args":["0.4","30","40",true,"0","1"],"fn":"statistics.BetaDist","note":"incbcf","ok":["0.3181438025905668"],"src":"curated"}
+{"args":["0.45","100","120",true,"0","1"],"fn":"statistics.BetaDist","note":"a + b > 171: Incbet's log path","ok":["0.4478012301477084"],"src":"curated"}
+{"args":["0.45","100","120",false,"0","1"],"fn":"statistics.BetaDist","note":"density: Γ(100)·Γ(120) and Γ(220) both overflow, Inf/Inf","ok":["NaN"],"src":"curated"}
+{"args":["5","2","2",true,"5","10"],"fn":"statistics.BetaDist","note":"x = A: 0","ok":["0"],"src":"curated"}
+{"args":["7","2","2",true,"10","5"],"err":{"code":"invalid-input","message":"[invalid-input] invalid input"},"fn":"statistics.BetaDist","note":"A > B: x is outside, invalid","src":"curated"}
+{"args":["NaN","2","2",true,"0","1"],"fn":"statistics.BetaDist","note":"NaN passes the range checks","ok":["NaN"],"src":"curated"}
+{"args":["0.685470581","8","10","1","3"],"fn":"statistics.BetaInv","note":"Excel's example","ok":["1.9999999999631428"],"src":"curated"}
+{"args":["0.2","0.5","0.7","0","1"],"fn":"statistics.BetaInv","note":"a, b <= 1: interval halving","ok":["0.06199957459904337"],"src":"curated"}
+{"args":["0.8","5","3","0","1"],"fn":"statistics.BetaInv","note":"p > 0.5: Incbi swaps","ok":["0.7716735356501607"],"src":"curated"}
+{"args":["0.5","2","2","3","1"],"fn":"statistics.BetaInv","note":"A > B: scaled anyway","ok":["2"],"src":"curated"}
+{"args":["1e-12","40","60","0","1"],"fn":"statistics.BetaInv","ok":["0.12084470519956696"],"src":"curated"}
+{"args":["NaN","2","3","0","1"],"fn":"statistics.BetaInv","note":"NaN passes every check","ok":["NaN"],"src":"curated"}
+{"args":["0.5","1",true],"fn":"statistics.ChiSqDist","note":"Excel's example","ok":["0.5204998778130466"],"src":"curated"}
+{"args":["2","3",false],"fn":"statistics.ChiSqDist","note":"Excel's example, density","ok":["0.2075537487102974"],"src":"curated"}
+{"args":["45","50",true],"fn":"statistics.ChiSqDist","note":"a = 25 near x/2: Igam's asymptotic series","ok":["0.3262068872469913"],"src":"curated"}
+{"args":["0.3","5",true],"fn":"statistics.ChiSqDist","note":"igamSeries","ok":["0.0023569137394711423"],"src":"curated"}
+{"args":["30","4",true],"fn":"statistics.ChiSqDist","note":"x > a: 1 - IgamC, continued fraction","ok":["0.999995105562872"],"src":"curated"}
+{"args":["400","300",true],"fn":"statistics.ChiSqDist","note":"a = 150: asymptotic","ok":["0.9999032137800506"],"src":"curated"}
+{"args":["0","2",true],"fn":"statistics.ChiSqDist","note":"x = 0","ok":["0"],"src":"curated"}
+{"args":["5","2e11",true],"err":{"code":"invalid-input","message":"[invalid-input] invalid input"},"fn":"statistics.ChiSqDist","note":"deg over 1e11","src":"curated"}
+{"args":["18.307","10"],"fn":"statistics.ChiSqDistRT","note":"Excel's example","ok":["0.05000058909139815"],"src":"curated"}
+{"args":["0.0001","1"],"fn":"statistics.ChiSqDistRT","ok":["0.9920212873707368"],"src":"curated"}
+{"args":["1000","3"],"fn":"statistics.ChiSqDistRT","note":"1 - 1","ok":["0"],"src":"curated"}
+{"args":["0.93","1"],"fn":"statistics.ChiSqInv","note":"Excel's example","ok":["3.2830202867595304"],"src":"curated"}
+{"args":["0.6","2"],"fn":"statistics.ChiSqInv","note":"Excel's example","ok":["1.8325814637483173"],"src":"curated"}
+{"args":["0.999","90"],"fn":"statistics.ChiSqInv","note":"the answer is past 100: bisection stops near 100","ok":["99.99999999999996"],"src":"curated"}
+{"args":["0.5","0.5"],"fn":"statistics.ChiSqInv","note":"deg < 1: ChiSqDist fails, its CDF reads 0","ok":["99.99999999999996"],"src":"curated"}
+{"args":["0","4"],"fn":"statistics.ChiSqInv","ok":["4.6566128730773926e-08"],"src":"curated"}
+{"args":["1","4"],"fn":"statistics.ChiSqInv","ok":["87.5"],"src":"curated"}
+{"args":[[["58","35"],["11","25"],["10","23"]],[["45.35","47.65"],["17.56","18.44"],["16.09","16.91"]]],"fn":"statistics.ChiSqTest","note":"Excel's example; xlib returns twice the density, not the tail","ok":["0.0003081920170083093"],"src":"curated"}
+{"args":[[["10","20","30"]],[["12","18","30"]]],"fn":"statistics.ChiSqTest","note":"one row: 0 degrees of freedom, ChiSqDist fails, 0","ok":["0"],"src":"curated"}
+{"args":[[["5","7"],["9","3"]],[["6","6"],["6","6"]]],"fn":"statistics.ChiSqTest","ok":["0.08254229738292441"],"src":"curated"}
+{"args":[[["1","2","3"],["4","5","6"],["7","8","9"]],[["2","2","2"],["5","5","5"],["8","8","8"]]],"fn":"statistics.ChiSqTest","note":"4 degrees of freedom","ok":["0.36154386878358313"],"src":"curated"}
+{"args":[[["1","2"]],[["1"]]],"err":{"code":"panic","message":"runtime error: index out of range [1] with length 1"},"fn":"statistics.ChiSqTest","note":"a short expected row: Go's index panic","src":"curated"}
+{"args":[[["0","0"]],[["1","1"]]],"err":{"code":"divide-by-zero","message":"[divide-by-zero] cannot divide by 0"},"fn":"statistics.ChiSqTest","note":"actual sums to 0","src":"curated"}
+{"args":[[["1","2"]],[["1","2"],["3","4"]]],"err":{"code":"invalid-input","message":"[invalid-input] invalid input"},"fn":"statistics.ChiSqTest","note":"different row counts","src":"curated"}
+{"args":["0.05","1",50],"fn":"statistics.ConfidenceT","note":"Excel's example: 0.237, not Excel's 0.284, as xlib takes the left-tailed TInv(alpha)","ok":["0.23710010103474663"],"src":"curated"}
+{"args":["0.1","2.5",2],"fn":"statistics.ConfidenceT","ok":["5.440627248707054"],"src":"curated"}
+{"args":["0.5","10",1000000],"fn":"statistics.ConfidenceT","ok":["0"],"src":"curated"}
+{"args":["0.05","1",1],"err":{"code":"invalid-input","message":"[invalid-input] invalid input"},"fn":"statistics.ConfidenceT","note":"size 1","src":"curated"}
+{"args":["0.999","3",10],"fn":"statistics.ConfidenceT","note":"TInv(0.999) is the right tail","ok":["4.076307767200742"],"src":"curated"}
+{"args":["15.2069","6","4",true],"fn":"statistics.FDist","note":"Excel's example","ok":["0.9900000430027627"],"src":"curated"}
+{"args":["15.2069","6","4",false],"fn":"statistics.FDist","note":"Excel's example, density","ok":["0.0012237917087831735"],"src":"curated"}
+{"args":["0.5","100","200",true],"fn":"statistics.FDist","note":"large degrees of freedom","ok":["7.306361366602978e-05"],"src":"curated"}
+{"args":["0","3","5",false],"fn":"statistics.FDist","note":"density at 0: log(0) terms, NaN","ok":["NaN"],"src":"curated"}
+{"args":["+Inf","3","5",true],"fn":"statistics.FDist","note":"Inf/Inf is NaN","ok":["NaN"],"src":"curated"}
+{"args":["15.2069","6","4"],"fn":"statistics.FDistRT","note":"Excel's example","ok":["0.009999956997237325"],"src":"curated"}
+{"args":["1","1","1"],"fn":"statistics.FDistRT","ok":["0.4999999999999999"],"src":"curated"}
+{"args":["0.01","20","20"],"fn":"statistics.FDistRT","ok":["0.9999999999999992"],"src":"curated"}
+{"args":["0.01","6","4"],"fn":"statistics.FInv","note":"Excel's example","ok":["0.10930991412457855"],"src":"curated"}
+{"args":["0.5","10","10"],"fn":"statistics.FInv","ok":["0.9999999999999993"],"src":"curated"}
+{"args":["0.99","2","300"],"fn":"statistics.FInv","ok":["4.676591188958375"],"src":"curated"}
+{"args":["1","3","3"],"fn":"statistics.FInv","ok":["+Inf"],"src":"curated"}
+{"args":["0.01","6","4"],"fn":"statistics.FInvRT","note":"1 - FInv(x), not FInv(1 - x)","ok":["0.8906900858754214"],"src":"curated"}
+{"args":["0.95","5","9"],"fn":"statistics.FInvRT","ok":["-2.481658653901522"],"src":"curated"}
+{"args":["0.3","1","1"],"fn":"statistics.FInvRT","ok":["0.7403838163175004"],"src":"curated"}
+{"args":["10.00001131","9","2",false],"fn":"statistics.GammaDist","note":"Excel's example","ok":["0.032639130418294"],"src":"curated"}
+{"args":["10.00001131","9","2",true],"fn":"statistics.GammaDist","note":"Excel's example","ok":["0.0680940038697872"],"src":"curated"}
+{"args":["0","1","1",true],"fn":"statistics.GammaDist","note":"x = 0","ok":["0"],"src":"curated"}
+{"args":["0","0.5","1",false],"fn":"statistics.GammaDist","note":"density at 0 with alpha < 1: +Inf","ok":["+Inf"],"src":"curated"}
+{"args":["120","100","1",true],"fn":"statistics.GammaDist","note":"asymptotic series","ok":["0.9721362601094794"],"src":"curated"}
+{"args":["0.01","0.3","1",true],"fn":"statistics.GammaDist","note":"x <= 0.5: igamCSeries","ok":["0.2792409963590148"],"src":"curated"}
+{"args":["0.068094","9","2"],"fn":"statistics.GammaInv","note":"Excel's example","ok":["10.000011191437178"],"src":"curated"}
+{"args":["0.1","2","3"],"fn":"statistics.GammaInv","note":"p < 0.25: false position on Igam","ok":["1.595434825168836"],"src":"curated"}
+{"args":["0.9","0.5","1"],"fn":"statistics.GammaInv","note":"p >= 0.25: IgamI","ok":["1.3527717270477086"],"src":"curated"}
+{"args":["1e-10","3","1"],"fn":"statistics.GammaInv","note":"far left tail","ok":["0.0008436105624847268"],"src":"curated"}
+{"args":["0.2499","50","0.5"],"fn":"statistics.GammaInv","ok":["22.532266441034565"],"src":"curated"}
+{"args":["1","2","2"],"fn":"statistics.GammaInv","note":"+Inf","ok":["+Inf"],"src":"curated"}
+{"args":["60","1",true],"fn":"statistics.TDist","note":"Excel's example","ok":["0.9946953263673767"],"src":"curated"}
+{"args":["8","3",false],"fn":"statistics.TDist","note":"Excel's example, density","ok":["0.0007369065209469266"],"src":"curated"}
+{"args":["-1.5","10",true],"fn":"statistics.TDist","note":"negative x","ok":["0.08225366322272012"],"src":"curated"}
+{"args":["0","5",true],"fn":"statistics.TDist","note":"x = 0: exactly 0.5","ok":["0.5"],"src":"curated"}
+{"args":["2.5","200",false],"fn":"statistics.TDist","note":"Gamma overflows past df ≈ 342; not yet at 200","ok":["0.018083773690003496"],"src":"curated"}
+{"args":["2.5","400",false],"fn":"statistics.TDist","note":"Gamma(200.5) overflows: Inf/Inf","ok":["NaN"],"src":"curated"}
+{"args":["1.959999998","60"],"fn":"statistics.TDistRT","note":"Excel's example","ok":["0.027322464987960315"],"src":"curated"}
+{"args":["-3","4"],"fn":"statistics.TDistRT","ok":["0.9800290159641406"],"src":"curated"}
+{"args":["1.959999998","60"],"fn":"statistics.TDist2T","note":"Excel's example","ok":["0.05464492997592063"],"src":"curated"}
+{"args":["-1","5"],"fn":"statistics.TDist2T","note":"negative x: more than 1","ok":["1.6367825323508773"],"src":"curated"}
+{"args":["0","2"],"fn":"statistics.TDist2T","ok":["1"],"src":"curated"}
+{"args":["0.75","2"],"fn":"statistics.TInv","note":"Excel's example","ok":["0.8164965809277258"],"src":"curated"}
+{"args":["0.5","9"],"fn":"statistics.TInv","note":"p = 0.5: Mu","ok":["0"],"src":"curated"}
+{"args":["0.01","30"],"fn":"statistics.TInv","note":"p < 0.5","ok":["-2.457261542400592"],"src":"curated"}
+{"args":["0.999999","3"],"fn":"statistics.TInv","note":"far right tail","ok":["103.29946777942895"],"src":"curated"}
+{"args":["0.2","1.5"],"fn":"statistics.TInv","note":"fractional df","ok":["-1.153364378295469"],"src":"curated"}
 {"args":["l","hello",[]],"fn":"text.Find","ok":["3"],"src":"curated"}
 {"args":["l","hello",["4"]],"fn":"text.Find","note":"starts at character 4","ok":["4"],"src":"curated"}
 {"args":["👍","Héllo 👍 x",[]],"fn":"text.Find","note":"positions count characters, not bytes","ok":["7"],"src":"curated"}

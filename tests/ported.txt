@@ -297,3 +297,22 @@ statistics.VarP
 statistics.VarPA
 statistics.VarS
 statistics.WeibullDist
+
+# X8b: statistics distributions (gonum distuv)
+statistics.BetaDist
+statistics.BetaInv
+statistics.ChiSqDist
+statistics.ChiSqDistRT
+statistics.ChiSqInv
+statistics.ChiSqTest
+statistics.ConfidenceT
+statistics.FDist
+statistics.FDistRT
+statistics.FInv
+statistics.FInvRT
+statistics.GammaDist
+statistics.GammaInv
+statistics.TDist
+statistics.TDist2T
+statistics.TDistRT
+statistics.TInv

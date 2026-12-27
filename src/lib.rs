@@ -40,6 +40,7 @@ pub mod information;
 #[allow(dead_code)]
 mod internal;
 pub mod logical;
+mod special;
 pub mod statistics;
 pub mod text;
 mod value;

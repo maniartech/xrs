@@ -96,3 +96,13 @@ pub(crate) fn sort(a: &mut [f64]) -> &mut [f64] {
 pub(crate) fn not_digit(c: char) -> bool {
     !c.is_ascii_digit()
 }
+
+/// Go's `v, _ := f(...)` on a function returning `(float64, error)`: an
+/// error gives the zero value, 0, but a panic inside `f` still unwinds, so
+/// it stays an error here.
+pub(crate) fn ignore_err(r: Result<f64>) -> Result<f64> {
+    match r {
+        Err(e) if e.code == ErrorCode::Panic => Err(e),
+        r => Ok(r.unwrap_or(0.0)),
+    }
+}

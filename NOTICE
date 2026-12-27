@@ -70,3 +70,58 @@ Cephes Math Library (via Go's src/math)
 
   The Cephes readme, as Go quotes it, says the code may be used freely but
   comes with no support or guarantee.
+
+--------------------------------------------------------------------------------
+Gonum (https://www.gonum.org), v0.16.0
+
+  src/special/     ported from gonum's mathext (betainc.go, gamma_inc.go,
+                   gamma_inc_inv.go, roots.go, internal/gonum/beta.go,
+                   internal/cephes/) and stat/distuv (beta.go,
+                   chisquared.go, f.go, gamma.go, studentst.go)
+
+  Copyright ©2013 The Gonum Authors. All rights reserved.
+
+  Redistribution and use in source and binary forms, with or without
+  modification, are permitted provided that the following conditions are met:
+      * Redistributions of source code must retain the above copyright
+        notice, this list of conditions and the following disclaimer.
+      * Redistributions in binary form must reproduce the above copyright
+        notice, this list of conditions and the following disclaimer in the
+        documentation and/or other materials provided with the distribution.
+      * Neither the name of the Gonum project nor the names of its authors and
+        contributors may be used to endorse or promote products derived from this
+        software without specific prior written permission.
+
+  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+  ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+  WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+  DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+  FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+  DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+  SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+  CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+  OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+--------------------------------------------------------------------------------
+Cephes Math Library (via gonum's mathext/internal/cephes)
+
+  src/special/ (igam, igami, incbeta, incbi, ndtri, zeta, unity) derives
+  from the Cephes Math Library, by way of gonum (igam, igami and unity by
+  way of SciPy's special/cephes too).
+
+  Copyright 1984, 1985, 1987, 1989, 1995, 1996 by Stephen L. Moshier
+
+  gonum's cephes.go notes that there is no explicit licence on Netlib, but
+  the author has agreed to a BSD release; its files say the code is "made
+  freely available by Stephen L. Moshier without support or guarantee".
+
+--------------------------------------------------------------------------------
+Boost (via gonum's mathext/internal/cephes/lanczos.go, from SciPy)
+
+  src/special/lanczos.rs: the Lanczos approximation coefficients.
+
+  Copyright 2006 John Maddock
+  Portions Copyright 2003 Boost
+
+  Distributed under the Boost Software License, Version 1.0
+  (https://www.boost.org/LICENSE_1_0.txt).

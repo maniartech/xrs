@@ -5,7 +5,8 @@
 // an int, how fmt prints an `any`, the math package's last bits, and how
 // byte strings and case mapping work (strings.go), math/cmplx with Go's
 // complex division (cmplx.go), time.Date, AddDate, Sub and Parse
-// (gotime.go), and slices.Sort on floats (slicesort.go). This
+// (gotime.go), slices.Sort on floats (slicesort.go), and gonum's special
+// functions and distributions (special.go). This
 // program runs those operations in Go on many inputs and writes the
 // answers to tests/data/go/, where src/go/*'s tests compare against them.
 //
@@ -65,6 +66,7 @@ func main() {
 	writeCmplx(*out)                             // its own random source
 	write(*out, "gotime.jsonl", gotimes())       // its own random source
 	write(*out, "slicesort.jsonl", slicesorts()) // its own random source
+	write(*out, "special.jsonl", specials())     // its own random source
 }
 
 // checkCopy fails if xutils/ differs from xlib's internal/utils.
