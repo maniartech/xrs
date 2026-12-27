@@ -2,6 +2,7 @@
 
 mod bond_yield;
 mod bonds;
+mod compute;
 mod coupon;
 mod db;
 mod digit_to_word;
@@ -16,6 +17,7 @@ mod odd_period;
 mod pmt;
 mod pv;
 mod shorts;
+mod solver_helpers;
 mod t_bill;
 mod to_inr;
 mod to_int;

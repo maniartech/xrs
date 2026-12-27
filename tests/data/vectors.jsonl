@@ -4422,6 +4422,199 @@
 {"args":["0",2],"fn":"engineering.BesselY","ok":["-Inf"],"src":"curated"}
 {"args":["-0"],"fn":"engineering.ErfPrecise","ok":["9.999999717180685e-10"],"src":"curated"}
 {"args":["NaN","1"],"fn":"engineering.GetStep","ok":[0],"src":"curated"}
+{"args":[1204329600000,1209600000000,"0.1","1000","2","0"],"fn":"finance.AccRINT","note":"Excel's example","ok":["16.666666666666664"],"src":"curated"}
+{"args":[1201737600000,1216080000000,"0.08","1000","4","1"],"fn":"finance.AccRINT","note":"Jan 31 + 3 months is May 1: the coupon dates drift","ok":["16.304347826086957"],"src":"curated"}
+{"args":[1276560000000,1360454400000,"0.05","100","1","2"],"fn":"finance.AccRINT","ok":["3.287671232876712"],"src":"curated"}
+{"args":[1322611200000,1330560000000,"0.06","500","2","3"],"fn":"finance.AccRINT","ok":["7.582417582417582"],"src":"curated"}
+{"args":[1314748800000,1330473600000,"0.06","500","2","4"],"fn":"finance.AccRINT","ok":["14.752747252747252"],"src":"curated"}
+{"args":[1204329600000,1209600000000,"0.1","1000","2","NaN"],"fn":"finance.AccRINT","note":"int(NaN) matches no basis: 0/0","ok":["NaN"],"src":"curated"}
+{"args":[1204329600000,1209600000000,"0.1","1000","2.9","0"],"fn":"finance.AccRINT","note":"int(2.9) is 2, but the coupon is rate / 2.9","ok":["11.494252873563216"],"src":"curated"}
+{"args":[1204329600000,1204329600000,"0.1","1000","2","0"],"err":{"code":"invalid-input","message":"[invalid-input] invalid input"},"fn":"finance.AccRINT","note":"settlement = issue","src":"curated"}
+{"args":[1204329600000,1209600000000,"0.1","1000","3","0"],"err":{"code":"invalid-input","message":"[invalid-input] invalid input"},"fn":"finance.AccRINT","src":"curated"}
+{"args":[1207008000000,1213488000000,"0.1","1000","3"],"fn":"finance.AccRINTM","note":"Excel's example","ok":["20.54794520547945"],"src":"curated"}
+{"args":[1207008000000,1213488000000,"0.1","1000","0"],"fn":"finance.AccRINTM","ok":["20.555555555555554"],"src":"curated"}
+{"args":[1201737600000,1238457600000,"0.07","250","1"],"fn":"finance.AccRINTM","note":"basis 1 uses 365","ok":["20.376712328767123"],"src":"curated"}
+{"args":[1201737600000,1238457600000,"0.07","250","2"],"fn":"finance.AccRINTM","ok":["20.65972222222222"],"src":"curated"}
+{"args":[1207008000000,1213488000000,"0.1","1000","0.5"],"fn":"finance.AccRINTM","note":"int(0.5) is 0","ok":["20.555555555555554"],"src":"curated"}
+{"args":[1207008000000,1213488000000,"0.1","1000","NaN"],"fn":"finance.AccRINTM","ok":["NaN"],"src":"curated"}
+{"args":[1295913600000,1321315200000,"2","1"],"fn":"finance.CoupDays","note":"Excel's example","ok":["181"],"src":"curated"}
+{"args":[1295913600000,1321315200000,"2","0"],"fn":"finance.CoupDays","ok":["180"],"src":"curated"}
+{"args":[1267401600000,1346371200000,"4","1"],"fn":"finance.CoupDays","note":"maturity on the 31st: stepping back drifts","ok":["90"],"src":"curated"}
+{"args":[1305417600000,1321315200000,"2","3"],"fn":"finance.CoupDays","note":"settlement on a coupon date","ok":["184"],"src":"curated"}
+{"args":[951782400000,1898467200000,"1","4"],"fn":"finance.CoupDays","ok":["360"],"src":"curated"}
+{"args":[1321315200000,1321315200000,"2","1"],"err":{"code":"invalid-input","message":"[invalid-input] invalid input"},"fn":"finance.CoupDays","note":"settlement = maturity","src":"curated"}
+{"args":[1295913600000,1321315200000,"2","1"],"fn":"finance.CoupDaysBS","note":"Excel's example","ok":["71"],"src":"curated"}
+{"args":[1295913600000,1321315200000,"2","0"],"fn":"finance.CoupDaysBS","ok":["70"],"src":"curated"}
+{"args":[1267401600000,1346371200000,"4","1"],"fn":"finance.CoupDaysBS","note":"maturity on the 31st: stepping back drifts","ok":["89"],"src":"curated"}
+{"args":[1305417600000,1321315200000,"2","3"],"fn":"finance.CoupDaysBS","note":"settlement on a coupon date","ok":["0"],"src":"curated"}
+{"args":[951782400000,1898467200000,"1","4"],"fn":"finance.CoupDaysBS","ok":["1"],"src":"curated"}
+{"args":[1321315200000,1321315200000,"2","1"],"err":{"code":"invalid-input","message":"[invalid-input] invalid input"},"fn":"finance.CoupDaysBS","note":"settlement = maturity","src":"curated"}
+{"args":[1295913600000,1321315200000,"2","1"],"fn":"finance.CoupDaysNC","note":"Excel's example","ok":["110"],"src":"curated"}
+{"args":[1295913600000,1321315200000,"2","0"],"fn":"finance.CoupDaysNC","ok":["110"],"src":"curated"}
+{"args":[1267401600000,1346371200000,"4","1"],"fn":"finance.CoupDaysNC","note":"maturity on the 31st: stepping back drifts","ok":["1"],"src":"curated"}
+{"args":[1305417600000,1321315200000,"2","3"],"fn":"finance.CoupDaysNC","note":"settlement on a coupon date","ok":["184"],"src":"curated"}
+{"args":[951782400000,1898467200000,"1","4"],"fn":"finance.CoupDaysNC","ok":["359"],"src":"curated"}
+{"args":[1321315200000,1321315200000,"2","1"],"err":{"code":"invalid-input","message":"[invalid-input] invalid input"},"fn":"finance.CoupDaysNC","note":"settlement = maturity","src":"curated"}
+{"args":[1295913600000,1321315200000,"2","1"],"fn":"finance.CoupNCD","note":"Excel's example","ok":[1305417600000],"src":"curated"}
+{"args":[1295913600000,1321315200000,"2","0"],"fn":"finance.CoupNCD","ok":[1305417600000],"src":"curated"}
+{"args":[1267401600000,1346371200000,"4","1"],"fn":"finance.CoupNCD","note":"maturity on the 31st: stepping back drifts","ok":[1267488000000],"src":"curated"}
+{"args":[1305417600000,1321315200000,"2","3"],"fn":"finance.CoupNCD","note":"settlement on a coupon date","ok":[1321315200000],"src":"curated"}
+{"args":[951782400000,1898467200000,"1","4"],"fn":"finance.CoupNCD","ok":[983318400000],"src":"curated"}
+{"args":[1321315200000,1321315200000,"2","1"],"err":{"code":"invalid-input","message":"[invalid-input] invalid input"},"fn":"finance.CoupNCD","note":"settlement = maturity","src":"curated"}
+{"args":[1295913600000,1321315200000,"2","1"],"fn":"finance.CoupNum","note":"Excel's example","ok":["2"],"src":"curated"}
+{"args":[1295913600000,1321315200000,"2","0"],"fn":"finance.CoupNum","ok":["2"],"src":"curated"}
+{"args":[1267401600000,1346371200000,"4","1"],"fn":"finance.CoupNum","note":"maturity on the 31st: stepping back drifts","ok":["10"],"src":"curated"}
+{"args":[1305417600000,1321315200000,"2","3"],"fn":"finance.CoupNum","note":"settlement on a coupon date","ok":["1"],"src":"curated"}
+{"args":[951782400000,1898467200000,"1","4"],"fn":"finance.CoupNum","ok":["30"],"src":"curated"}
+{"args":[1321315200000,1321315200000,"2","1"],"err":{"code":"invalid-input","message":"[invalid-input] invalid input"},"fn":"finance.CoupNum","note":"settlement = maturity","src":"curated"}
+{"args":[1295913600000,1321315200000,"2","1"],"fn":"finance.CoupPCD","note":"Excel's example","ok":[1289779200000],"src":"curated"}
+{"args":[1295913600000,1321315200000,"2","0"],"fn":"finance.CoupPCD","ok":[1289779200000],"src":"curated"}
+{"args":[1267401600000,1346371200000,"4","1"],"fn":"finance.CoupPCD","note":"maturity on the 31st: stepping back drifts","ok":[1259712000000],"src":"curated"}
+{"args":[1305417600000,1321315200000,"2","3"],"fn":"finance.CoupPCD","note":"settlement on a coupon date","ok":[1305417600000],"src":"curated"}
+{"args":[951782400000,1898467200000,"1","4"],"fn":"finance.CoupPCD","ok":[951696000000],"src":"curated"}
+{"args":[1321315200000,1321315200000,"2","1"],"err":{"code":"invalid-input","message":"[invalid-input] invalid input"},"fn":"finance.CoupPCD","note":"settlement = maturity","src":"curated"}
+{"args":["0.0075","360","125000","13","24","0"],"fn":"finance.CumIPMT","note":"Excel's example","ok":["-11135.232130750845"],"src":"curated"}
+{"args":["0.0075","360","125000","1","1","0"],"fn":"finance.CumIPMT","note":"Excel's example","ok":["-937.5"],"src":"curated"}
+{"args":["0.0075","360","125000","1","12","1"],"fn":"finance.CumIPMT","note":"typ 1: the first period's interest is 0","ok":["-10201.332884494608"],"src":"curated"}
+{"args":["0.01","24","5000","1.5","3.5","0"],"fn":"finance.CumIPMT","note":"fractional periods","ok":["-141.61902035909725"],"src":"curated"}
+{"args":["0.01","24","5000","5","30","0"],"err":{"code":"invalid-input","message":"[invalid-input] invalid input"},"fn":"finance.CumIPMT","note":"end past periods","src":"curated"}
+{"args":["1000000","100000","6","1","7"],"fn":"finance.DB","note":"Excel's example","ok":["186083.33333333334"],"src":"curated"}
+{"args":["1000000","100000","6","2","7"],"fn":"finance.DB","ok":["259639.41666666666"],"src":"curated"}
+{"args":["1000000","100000","6","6","7"],"fn":"finance.DB","note":"period = life","ok":["55841.75673602846"],"src":"curated"}
+{"args":["1000000","100000","6","3.5","12"],"fn":"finance.DB","note":"a fractional period","ok":["147939.759"],"src":"curated"}
+{"args":["1000000","100000","6","7","7"],"err":{"code":"invalid-input","message":"[invalid-input] invalid input"},"fn":"finance.DB","note":"period > life","src":"curated"}
+{"args":["1000","1000","6","1","7"],"err":{"code":"invalid-input","message":"[invalid-input] invalid input"},"fn":"finance.DB","note":"salvage = cost","src":"curated"}
+{"args":["2400","300","120","1","2"],"fn":"finance.DDB","note":"Excel's example","ok":["40"],"src":"curated"}
+{"args":["2400","300","10","1","2"],"fn":"finance.DDB","note":"Excel's example","ok":["480"],"src":"curated"}
+{"args":["2400","300","10","10","2"],"fn":"finance.DDB","ok":["22.1225472000001"],"src":"curated"}
+{"args":["2400","300","10","2","1.5"],"fn":"finance.DDB","ok":["306"],"src":"curated"}
+{"args":[1530403200000,2461449600000,"97.975","100","1"],"fn":"finance.Disc","note":"Excel's example: negative, as the day count is settlement minus maturity","ok":["-0.0006877783964365275"],"src":"curated"}
+{"args":[1530403200000,2461449600000,"97.975","100","0"],"fn":"finance.Disc","ok":["0.0006864406779661036"],"src":"curated"}
+{"args":[1530403200000,1546214400000,"99.2","100","2"],"fn":"finance.Disc","ok":["-0.01573770491803273"],"src":"curated"}
+{"args":[1530403200000,1546214400000,"99.2","100","4"],"fn":"finance.Disc","ok":["0.015999999999999945"],"src":"curated"}
+{"args":[1530403200000,1546214400000,"99.2","100","5"],"err":{"code":"invalid-input","message":"[invalid-input] invalid input"},"fn":"finance.Disc","src":"curated"}
+{"args":[1203120000000,1204329600000,"0.0525","100","2"],"fn":"finance.PriceDisc","note":"Excel's example","ok":["99.79583333333333"],"src":"curated"}
+{"args":[1203120000000,1204329600000,"0.0525","100","0"],"fn":"finance.PriceDisc","ok":["99.78125"],"src":"curated"}
+{"args":[1203120000000,1235865600000,"0.0525","100","1"],"fn":"finance.PriceDisc","ok":["94.56352459016394"],"src":"curated"}
+{"args":[1203120000000,1235865600000,"0.0525","100","3"],"fn":"finance.PriceDisc","ok":["94.5486301369863"],"src":"curated"}
+{"args":[1203120000000,1235865600000,"0.0525","100","1.5"],"err":{"code":"invalid-input","message":"[invalid-input] invalid input"},"fn":"finance.PriceDisc","src":"curated"}
+{"args":[1530403200000,2461449600000,"0.08","0.09","2","1"],"fn":"finance.Duration","note":"Excel's example","ok":["10.953095878170492"],"src":"curated"}
+{"args":[1579046400000,1751241600000,"0.05","0.04","4","0"],"fn":"finance.Duration","ok":["4.861681203845892"],"src":"curated"}
+{"args":[1579046400000,1610668800000,"0","0.03","1","3"],"fn":"finance.Duration","note":"zero coupon","ok":["2"],"src":"curated"}
+{"args":[1579046400000,1894665600000,"0.06","0","2","2"],"fn":"finance.Duration","note":"zero yield","ok":["8.567484662576687"],"src":"curated"}
+{"args":[1579046400000,1894665600000,"0.06","0.05","3","2"],"err":{"code":"invalid-input","message":"[invalid-input] invalid input"},"fn":"finance.Duration","src":"curated"}
+{"args":[1530403200000,2461449600000,"0.08","0.09","2","1"],"fn":"finance.MDuration","note":"Excel's example","ok":["10.481431462364108"],"src":"curated"}
+{"args":[1579046400000,1751241600000,"0.05","0.04","4","0"],"fn":"finance.MDuration","ok":["4.813545746382071"],"src":"curated"}
+{"args":[1579046400000,1610668800000,"0","0.03","1","3"],"fn":"finance.MDuration","note":"zero coupon","ok":["1.941747572815534"],"src":"curated"}
+{"args":[1579046400000,1894665600000,"0.06","0","2","2"],"fn":"finance.MDuration","note":"zero yield","ok":["8.567484662576687"],"src":"curated"}
+{"args":[1579046400000,1894665600000,"0.06","0.05","3","2"],"err":{"code":"invalid-input","message":"[invalid-input] invalid input"},"fn":"finance.MDuration","src":"curated"}
+{"args":["0.005","10","-200","-500","1"],"fn":"finance.FV","note":"Excel's example","ok":["-2581.4033740601185"],"src":"curated"}
+{"args":["0.01","12","-1000","0","0"],"fn":"finance.FV","note":"Excel's example","ok":["-12682.503013196976"],"src":"curated"}
+{"args":["0","10","-100","-1000","0"],"fn":"finance.FV","ok":["-2000"],"src":"curated"}
+{"args":["0.009166666666666667","35","-2000","0","1"],"fn":"finance.FV","ok":["-82846.24637190053"],"src":"curated"}
+{"args":["0.01","12","-1000","0","0.5"],"err":{"code":"invalid-input","message":"[invalid-input] invalid input"},"fn":"finance.FV","src":"curated"}
+{"args":["0.008333333333333333","1","36","8000","0","0"],"fn":"finance.IPMT","note":"Excel's example","ok":["-66.66666666666667"],"src":"curated"}
+{"args":["0.1","3","3","8000","0","0"],"fn":"finance.IPMT","note":"Excel's example","ok":["-292.4471299093658"],"src":"curated"}
+{"args":["0.008333333333333333","5","36","8000","0","1"],"fn":"finance.IPMT","ok":["-59.706527584899774"],"src":"curated"}
+{"args":["0.008333333333333333","1","36","8000","0","1"],"fn":"finance.IPMT","note":"typ 1, first period: 0","ok":["0"],"src":"curated"}
+{"args":["0","5","36","8000","1000","0"],"fn":"finance.IPMT","note":"rate 0","ok":["-0"],"src":"curated"}
+{"args":["0.1","0.12",["-120000","39000","30000","21000","37000","46000"]],"fn":"finance.Mirr","note":"Excel's example","ok":["0.1260941303659051"],"src":"curated"}
+{"args":["0.1","0.12",["-120000","39000","30000","21000"]],"fn":"finance.Mirr","note":"Excel's example","ok":["-0.048044655249980806"],"src":"curated"}
+{"args":["0.1","0.14",["-120000","39000","30000","21000","37000","46000"]],"fn":"finance.Mirr","note":"Excel's example","ok":["0.13475911082831504"],"src":"curated"}
+{"args":["0.1","0.12",["-100","NaN","50","60"]],"fn":"finance.Mirr","note":"NaN counts as negative","ok":["NaN"],"src":"curated"}
+{"args":["0.01","-100","-1000","10000","1"],"fn":"finance.Nper","note":"Excel's example","ok":["59.67386567429457"],"src":"curated"}
+{"args":["0.01","-100","-1000","10000","0"],"fn":"finance.Nper","ok":["60.08212285376166"],"src":"curated"}
+{"args":["0.01","-100","1000","0","0"],"fn":"finance.Nper","ok":["10.58864445942323"],"src":"curated"}
+{"args":["0","-100","1000","0","0"],"fn":"finance.Nper","note":"rate 0","ok":["0.1"],"src":"curated"}
+{"args":["0.01","-100","-1000","-10000","0"],"err":{"code":"invalid-input","message":"[invalid-input] invalid input"},"fn":"finance.Nper","note":"negative fv is invalid","src":"curated"}
+{"args":["123"],"fn":"finance.Num2Word","ok":["one hundred twenty three"],"src":"curated"}
+{"args":["1234567.45"],"fn":"finance.Num2Word","ok":["one million two hundred thirty four thousand five hundred sixty seven and forty five cent"],"src":"curated"}
+{"args":["12.5"],"fn":"finance.Num2Word","ok":["twelve and fifty cent"],"src":"curated"}
+{"args":["1000000"],"fn":"finance.Num2Word","note":"a zero group keeps the separator's trailing space","ok":["one million "],"src":"curated"}
+{"args":["999999999999999999"],"fn":"finance.Num2Word","ok":["nine hundred ninety nine quadrillion nine hundred ninety nine trillion nine hundred ninety nine billion nine hundred ninety nine million nine hundred ninety nine thousand nine hundred ninety nine"],"src":"curated"}
+{"args":["1000000000000000000"],"err":{"code":"panic","message":"runtime error: index out of range [6] with length 6"},"fn":"finance.Num2Word","note":"Go's powerInternational[6] panics","src":"curated"}
+{"args":["1.995"],"err":{"code":"invalid-input","message":"[invalid-input] invalid input"},"fn":"finance.Num2Word","note":"cents round to 100: invalid","src":"curated"}
+{"args":["15"],"fn":"finance.Num2Word","ok":["fifteen"],"src":"curated"}
+{"args":["12.345"],"fn":"finance.Num2Word","note":"three cent digits round to two","ok":["twelve and thirty five cent"],"src":"curated"}
+{"args":["12.05"],"fn":"finance.Num2Word","note":"Atoi drops the leading 0: 5 cents, read as fifty","ok":["twelve and fifty cent"],"src":"curated"}
+{"args":["123456789"],"fn":"finance.Num2WordInd","ok":["twelve crore thirty four lakh fifty six thousand seven hundred eighty nine"],"src":"curated"}
+{"args":["100000"],"fn":"finance.Num2WordInd","note":"a trailing space, as in Num2Word","ok":["one lakh "],"src":"curated"}
+{"args":["12.05"],"fn":"finance.Num2WordInd","ok":["twelve and fifty paise"],"src":"curated"}
+{"args":["9999999999999"],"fn":"finance.Num2WordInd","ok":["ninety nine kharab ninety nine arab ninety nine crore ninety nine lakh ninety nine thousand nine hundred ninety nine"],"src":"curated"}
+{"args":["10000000000000"],"err":{"code":"panic","message":"runtime error: index out of range [6] with length 6"},"fn":"finance.Num2WordInd","note":"Go's power[6] panics","src":"curated"}
+{"args":["7"],"fn":"finance.Num2WordInd","ok":["seven"],"src":"curated"}
+{"args":["0.5"],"fn":"finance.Num2WordInd","ok":["zero and fifty paise"],"src":"curated"}
+{"args":["19.999"],"err":{"code":"invalid-input","message":"[invalid-input] invalid input"},"fn":"finance.Num2WordInd","src":"curated"}
+{"args":["123.45"],"fn":"finance.ConvertToInt","ok":[123,45],"src":"curated"}
+{"args":["007.050"],"fn":"finance.ConvertToInt","ok":[7,50],"src":"curated"}
+{"args":["99999999999999999999"],"err":{"code":"invalid-input","message":"[invalid-input] invalid input"},"fn":"finance.ConvertToInt","note":"past MaxInt64: Atoi fails","src":"curated"}
+{"args":[1226361600000,1614556800000,1224028800000,1235865600000,"0.0785","0.0625","100","2","1"],"fn":"finance.OddFPrice","note":"Excel's example","ok":["113.73846413437101"],"src":"curated"}
+{"args":[1226361600000,1614556800000,1224028800000,1235865600000,"0.0785","0.0625","100","4","0"],"fn":"finance.OddFPrice","ok":["113.62420881044741"],"src":"curated"}
+{"args":[1226361600000,1614556800000,1224028800000,1235865600000,"0.0785","0.0625","100","1","3"],"fn":"finance.OddFPrice","ok":["113.95971102679488"],"src":"curated"}
+{"args":[1226361600000,1614556800000,1224028800000,1646092800000,"0.0785","0.0625","100","2","1"],"fn":"finance.OddFPrice","note":"first coupon after maturity: no coupons, 0","ok":["0"],"src":"curated"}
+{"args":[1226361600000,1614556800000,1224028800000,1235865600000,"0.0575","84.5","100","2","0"],"fn":"finance.OddFYield","note":"Excel's example","ok":["0.07703386524079786"],"src":"curated"}
+{"args":[1226361600000,1614556800000,1224028800000,1235865600000,"0.0575","110","100","2","0"],"fn":"finance.OddFYield","ok":["0.046840025965777105"],"src":"curated"}
+{"args":[1226361600000,1614556800000,1224028800000,1235865600000,"0.0575","100","100","4","1"],"fn":"finance.OddFYield","ok":["0.057499999999999725"],"src":"curated"}
+{"args":[1226361600000,1614556800000,1224028800000,1235865600000,"0.0575","84.5","100","2","0"],"fn":"finance.OddFYeild","note":"Excel's example","ok":["0.07703386524079786"],"src":"curated"}
+{"args":[1226361600000,1614556800000,1224028800000,1235865600000,"0.0575","110","100","2","0"],"fn":"finance.OddFYeild","ok":["0.046840025965777105"],"src":"curated"}
+{"args":[1226361600000,1614556800000,1224028800000,1235865600000,"0.0575","100","100","4","1"],"fn":"finance.OddFYeild","ok":["0.057499999999999725"],"src":"curated"}
+{"args":[1202342400000,1213488000000,1192406400000,"0.0375","0.0405","100","2","0"],"fn":"finance.OddLPrice","note":"Excel's example","ok":["99.14374897299737"],"src":"curated"}
+{"args":[1202342400000,1245024000000,1229299200000,"0.0375","0.0405","100","2","1"],"fn":"finance.OddLPrice","ok":["99.5781376443784"],"src":"curated"}
+{"args":[1202342400000,1339718400000,1331769600000,"0.05","0.06","100","4","3"],"fn":"finance.OddLPrice","ok":["96.07238296380562"],"src":"curated"}
+{"args":[1202342400000,1213488000000,1192406400000,"0.0375","0.0405","100","2","1.5"],"err":{"code":"invalid-input","message":"[invalid-input] invalid input"},"fn":"finance.OddLPrice","note":"basis 1.5 is invalid for securityBasisDays","src":"curated"}
+{"args":[1208649600000,1213488000000,1198454400000,"0.0375","99.875","100","2","0"],"fn":"finance.OddLYield","note":"Excel's example","ok":["0.041445312391912924"],"src":"curated"}
+{"args":[1202342400000,1245024000000,1229299200000,"0.0375","98","100","2","1"],"fn":"finance.OddLYield","ok":["0.051619619965946564"],"src":"curated"}
+{"args":[1202342400000,1339718400000,1331769600000,"0.05","103","100","4","3"],"fn":"finance.OddLYield","ok":["0.04262037434115496"],"src":"curated"}
+{"args":[1208649600000,1213488000000,1198454400000,"0.0375","99.875","100","2","0"],"fn":"finance.OddLYeild","note":"Excel's example","ok":["0.041445312391912924"],"src":"curated"}
+{"args":[1202342400000,1245024000000,1229299200000,"0.0375","98","100","2","1"],"fn":"finance.OddLYeild","ok":["0.051619619965946564"],"src":"curated"}
+{"args":[1202342400000,1339718400000,1331769600000,"0.05","103","100","4","3"],"fn":"finance.OddLYeild","ok":["0.04262037434115496"],"src":"curated"}
+{"args":[1203033600000,1510704000000,"0.0575","0.065","100","2","0"],"fn":"finance.Price","note":"Excel's example","ok":["94.54774519489969"],"src":"curated"}
+{"args":[1203033600000,1510704000000,"0.0575","0.065","100","2","1"],"fn":"finance.Price","ok":["94.54774519489969"],"src":"curated"}
+{"args":[1203033600000,1289779200000,"0.04","0.03","100","4","3"],"fn":"finance.Price","ok":["102.85872816828152"],"src":"curated"}
+{"args":[1203033600000,1289779200000,"0.04","0.03","100","1.5","2"],"fn":"finance.Price","note":"frequency 1.5: int 1, but periods use 1.5","ok":["103.1423063390028"],"src":"curated"}
+{"args":[1203033600000,1208044800000,1194739200000,"0.061","0.061","0"],"fn":"finance.PriceMat","note":"Excel's example","ok":["99.98449887555694"],"src":"curated"}
+{"args":[1203033600000,1208044800000,1194739200000,"0.061","0.061","1"],"fn":"finance.PriceMat","ok":["99.98438236284079"],"src":"curated"}
+{"args":[1203033600000,1239580800000,1194739200000,"0.05","0.04","4"],"fn":"finance.PriceMat","ok":["101.05163280715415"],"src":"curated"}
+{"args":["48","-200","8000","0","0","0.1"],"fn":"finance.Rate","note":"Excel's example","ok":["0.007701472488201478"],"src":"curated"}
+{"args":["10","-1000","7000","0","0","0.1"],"fn":"finance.Rate","ok":["0.07072820836629505"],"src":"curated"}
+{"args":["12","-100","1000","0","1","0.01"],"fn":"finance.Rate","ok":["0.035031530362276436"],"src":"curated"}
+{"args":["10","100","1000","0","0","0.1"],"err":{"code":"convergence-failure","message":"[convergence-failure] convergence failure"},"fn":"finance.Rate","note":"no root: convergence failure","src":"curated"}
+{"args":["10","-1000","7000","0","0","-2"],"fn":"finance.Rate","note":"a guess below -0.999999999 starts at 0.1","ok":["0.07072820836629505"],"src":"curated"}
+{"args":[1203033600000,1210809600000,"1000000","0.0575","2"],"fn":"finance.Received","note":"Excel's example","ok":["1.0145846544071021e+06"],"src":"curated"}
+{"args":[1203033600000,1210809600000,"1000000","0.0575","0"],"fn":"finance.Received","ok":["1.0145846544071021e+06"],"src":"curated"}
+{"args":[1203033600000,1210809600000,"1000000","0.0575","4"],"fn":"finance.Received","note":"YearFrac rejects basis 4: the investment back","ok":["1e+06"],"src":"curated"}
+{"args":["2400","300","3650","0","1","2","0"],"fn":"finance.VDB","note":"Excel's example","ok":["1.3150684931506849"],"src":"curated"}
+{"args":["2400","300","120","0","1","2","0"],"fn":"finance.VDB","note":"Excel's example","ok":["40"],"src":"curated"}
+{"args":["2400","300","10","0","0.875","1.5","0"],"fn":"finance.VDB","note":"Excel's example","ok":["315"],"src":"curated"}
+{"args":["2400","300","10","6","10","2","1"],"fn":"finance.VDB","ok":["329.1456000000001"],"src":"curated"}
+{"args":["2400","300","10","6","10","2","0"],"fn":"finance.VDB","ok":["329.1456000000001"],"src":"curated"}
+{"args":[["-10000","2750","4250","3250","2750"],[1199145600000,1204329600000,1225324800000,1234656000000,1238544000000],"0.1"],"fn":"finance.Xirr","note":"Excel's example","ok":["0.3733625335188316"],"src":"curated"}
+{"args":[["-10000","2750","4250","3250","2750"],[1199145600000,1204329600000,1225324800000,1234656000000,1238544000000],"0"],"fn":"finance.Xirr","note":"guess 0","ok":["0.3733625335188315"],"src":"curated"}
+{"args":[["-1000","600","600"],[1577836800000,1577836800000,1609459200000],"0.1"],"fn":"finance.Xirr","note":"equal dates are allowed","ok":["0.4983391778762754"],"src":"curated"}
+{"args":[["-10000","2750","4250","3250","2750"],[1204329600000,1199145600000,1225324800000,1234656000000,1238544000000],"0.1"],"err":{"code":"invalid-input","message":"[invalid-input] invalid input"},"fn":"finance.Xirr","note":"dates out of order","src":"curated"}
+{"args":[["100","200"],[1199145600000,1204329600000],"0.1"],"err":{"code":"divide-by-zero","message":"[divide-by-zero] cannot divide by 0"},"fn":"finance.Xirr","note":"no negative value","src":"curated"}
+{"args":[1203033600000,1479168000000,"0.0575","95.04287","100","2","0"],"fn":"finance.Yield","note":"Excel's example","ok":["0.06485735445824828"],"src":"curated"}
+{"args":[1203033600000,1479168000000,"0.0575","95.04287","100","2","1"],"fn":"finance.Yield","ok":["0.06485735445824828"],"src":"curated"}
+{"args":[1203033600000,1289779200000,"0.04","101","100","4","3"],"fn":"finance.Yield","ok":["0.03646585757186741"],"src":"curated"}
+{"args":[1203033600000,1479168000000,"0.0575","95.04287","100","2","0"],"fn":"finance.Yeild","note":"Excel's example","ok":["0.06485735445824828"],"src":"curated"}
+{"args":[1203033600000,1479168000000,"0.0575","95.04287","100","2","1"],"fn":"finance.Yeild","ok":["0.06485735445824828"],"src":"curated"}
+{"args":[1203033600000,1289779200000,"0.04","101","100","4","3"],"fn":"finance.Yeild","ok":["0.03646585757186741"],"src":"curated"}
+{"args":[1203120000000,1204329600000,"99.795","100","2"],"fn":"finance.YieldDisc","note":"Excel's example","ok":["-0.052714285714285276"],"src":"curated"}
+{"args":[1203120000000,1204329600000,"99.795","100","0"],"fn":"finance.YieldDisc","ok":["0.04919999999999959"],"src":"curated"}
+{"args":[1203120000000,1235865600000,"96","100","1"],"fn":"finance.YieldDisc","ok":["-0.03862796833773087"],"src":"curated"}
+{"args":[1203120000000,1204329600000,"99.795","100","2"],"fn":"finance.YeildDisc","note":"Excel's example","ok":["-0.052714285714285276"],"src":"curated"}
+{"args":[1203120000000,1204329600000,"99.795","100","0"],"fn":"finance.YeildDisc","ok":["0.04919999999999959"],"src":"curated"}
+{"args":[1203120000000,1235865600000,"96","100","1"],"fn":"finance.YeildDisc","ok":["-0.03862796833773087"],"src":"curated"}
+{"args":[1205539200000,1225670400000,1194480000000,"0.0625","100.0123","0"],"fn":"finance.YieldMat","note":"Excel's example","ok":["0.060954333691538576"],"src":"curated"}
+{"args":[1205539200000,1225670400000,1194480000000,"0.0625","100.0123","1"],"fn":"finance.YieldMat","ok":["0.06096668564649332"],"src":"curated"}
+{"args":[1205539200000,1257206400000,1194480000000,"0.05","99","3"],"fn":"finance.YieldMat","ok":["0.05568414088202458"],"src":"curated"}
+{"args":[1205539200000,1225670400000,1194480000000,"0.0625","100.0123","0"],"fn":"finance.YeildMat","note":"Excel's example","ok":["0.060954333691538576"],"src":"curated"}
+{"args":[1205539200000,1225670400000,1194480000000,"0.0625","100.0123","1"],"fn":"finance.YeildMat","ok":["0.06096668564649332"],"src":"curated"}
+{"args":[1205539200000,1257206400000,1194480000000,"0.05","99","3"],"fn":"finance.YeildMat","ok":["0.05568414088202458"],"src":"curated"}
+{"args":["2400","39679","39813","300","1","0.15","1"],"fn":"finance.Amordegrc","note":"Excel's example's arguments; xlib ignores the dates","ok":["360"],"src":"curated"}
+{"args":["2400","39679","39813","300","3","0.15","1"],"fn":"finance.Amordegrc","ok":["260.09999999999997"],"src":"curated"}
+{"args":["2400","39679","39813","300","20","0.15","0"],"fn":"finance.Amordegrc","note":"past salvage, depreciation = salvage - (cost - depreciation): negative","ok":["-2055"],"src":"curated"}
+{"args":["2400","39679","39813","300","2.5","0.15","0"],"fn":"finance.Amordegrc","note":"a fractional period never equals p","ok":["306"],"src":"curated"}
 {"args":[true,{"map":[["b",{"num":"1"}],["a",{"num":"2"}],["b",{"num":"3"}]]},null],"fn":"logical.If","note":"a map comes back from Go deduplicated (last wins) and sorted","ok":[{"map":[["a",{"num":"2"}],["b",{"num":"3"}]]}],"src":"curated"}
 {"args":[false,null,[{"map":[["c",null],["a",{"map":[["z",true],["y",false]]}]]}]],"fn":"logical.If","note":"nested maps are normalised too","ok":[[{"map":[["a",{"map":[["y",false],["z",true]]}],["c",null]]}]],"src":"curated"}
 {"args":[{"error":{"code":"divide-by-zero","message":"division by zero"}},{"map":[["c",null],["a",null]]}],"fn":"logical.IfError","note":"the fallback map comes back sorted","ok":[{"map":[["a",null],["c",null]]}],"src":"curated"}

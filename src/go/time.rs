@@ -433,6 +433,15 @@ impl Time {
     pub(crate) fn before(self, u: Self) -> bool {
         self.ext < u.ext || self.ext == u.ext && self.nsec < u.nsec
     }
+
+    pub(crate) fn after(self, u: Self) -> bool {
+        self.ext > u.ext || self.ext == u.ext && self.nsec > u.nsec
+    }
+
+    /// `t.IsZero()`: January 1, year 1, 00:00:00 UTC.
+    pub(crate) fn is_zero(self) -> bool {
+        self.ext == 0 && self.nsec == 0
+    }
 }
 
 /// `d.Hours()` for a `Duration` in nanoseconds.

@@ -25,7 +25,8 @@ The license itself is still deferred.
 | X7 datetime | done: 28 functions, all 351 vectors; 320k random calls match Go; Go's `time.Date`/`AddDate`/`Sub`/`Parse` in `src/go/time.rs`; `xrs::host::set_clock` |
 | X8a statistics (descriptive) | done: 74 functions, all their 947 vectors; Go's `slices.Sort` (pdqsort) in `src/go/sort.rs`; the 4 callback extras |
 | X8b statistics (distributions) | done: 17 functions; all 1,265 statistics vectors; gonum's mathext/Cephes and distuv in `src/special/`, checked on 15,000 gonum calls |
-| X9 finance | next |
+| X9 finance | done: 62 functions, all 1,035 vectors (193 curated); `Time`-based day counts shared with datetime; every xlib function ported |
+| X10 switch over | next |
 
 The table from `cargo test --test vectors -- --nocapture`:
 
@@ -34,14 +35,14 @@ The table from `cargo test --test vectors -- --nocapture`:
 | calc | 69/69 | 827/827 |
 | datetime | 28/28 | 351/351 |
 | engineering | 55/55 | 656/656 |
-| finance | 0/62 | 0/842 |
+| finance | 62/62 | 1035/1035 |
 | information | 14/14 | 227/227 |
 | logical | 12/12 | 169/169 |
 | statistics | 91/91 | 1265/1265 |
 | text | 29/29 | 373/373 |
-| **all** | **298/360** | **3868/4710** |
+| **all** | **360/360** | **4903/4903** |
 
-The vectors are from xlib `56edfeb` (PR #33's branch), synced from uexl-rs `fb9659c`
+The vectors are from xlib `56edfeb` (PR #33's branch), synced from uexl-rs `9da2789`
 (`tests/data/VERSION`).
 
 The goal: xrs becomes a pure-Rust copy of xlib (`maniartech/x`, the Go Excel-function
