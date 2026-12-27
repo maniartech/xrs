@@ -23,7 +23,8 @@ The license itself is still deferred.
 | X5 text | done: 29 functions, all 373 vectors; 356k random calls match Go; Go's byte strings and case mapping in `src/go/strings.rs` |
 | X6 engineering | done: 55 functions, all 656 vectors; 664k random calls match Go; Go's `math/cmplx` and complex `/` in `src/go/math/cmplx.rs` |
 | X7 datetime | done: 28 functions, all 351 vectors; 320k random calls match Go; Go's `time.Date`/`AddDate`/`Sub`/`Parse` in `src/go/time.rs`; `xrs::host::set_clock` |
-| X8a statistics (descriptive) | next |
+| X8a statistics (descriptive) | done: 74 functions, all their 947 vectors; Go's `slices.Sort` (pdqsort) in `src/go/sort.rs`; the 4 callback extras |
+| X8b statistics (distributions) | next |
 
 The table from `cargo test --test vectors -- --nocapture`:
 
@@ -35,11 +36,11 @@ The table from `cargo test --test vectors -- --nocapture`:
 | finance | 0/62 | 0/842 |
 | information | 14/14 | 227/227 |
 | logical | 12/12 | 169/169 |
-| statistics | 0/91 | 0/1029 |
+| statistics | 74/91 | 947/1177 |
 | text | 29/29 | 373/373 |
-| **all** | **207/360** | **2603/4474** |
+| **all** | **281/360** | **3550/4622** |
 
-The vectors are from xlib `56edfeb` (PR #33's branch), synced from uexl-rs `0640578`
+The vectors are from xlib `56edfeb` (PR #33's branch), synced from uexl-rs `ea377fd`
 (`tests/data/VERSION`).
 
 The goal: xrs becomes a pure-Rust copy of xlib (`maniartech/x`, the Go Excel-function
@@ -283,6 +284,11 @@ day and month) return an error until a clock is set. uexl-wasm installing `Math.
 `SumIf`, `AverageIf`, `MaxIf` and `CountIf` are easy in Rust: `impl Fn(f64) -> bool`. xrs
 ports them as extras. They stay out of the shared API and out of `XlLib` until UExL decides
 how criteria are written (ADR-0002). Ordinary unit tests cover them.
+
+**Done in X8a:** `calc::sum_if`, `statistics::average_if` (with `Option<&[f64]>` for Go's
+nil-or-not range), `statistics::count_if` (`Fn(&Value) -> bool`) and `statistics::max_if`
+(which keeps xlib's start from `v[0]`, and returns Go's index panic for an empty slice), in
+`tests/extras.rs`.
 
 ---
 

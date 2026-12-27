@@ -35,3 +35,12 @@ pub fn product(v: &[f64]) -> Result<f64> {
 pub fn sum(v: &[f64]) -> Result<f64> {
     Ok(v.iter().fold(0.0, |s, &n| s + n))
 }
+
+/// Go `calc.SumIf`, an xrs extra (PORT-PLAN.md §4.5): the sum of the
+/// numbers `criteria` holds for, from +0.
+///
+/// Go signature: `func SumIf(v []float64, criteria func(float64) bool) float64`
+pub fn sum_if(v: &[f64], criteria: impl Fn(f64) -> bool) -> Result<f64> {
+    Ok(v.iter()
+        .fold(0.0, |s, &n| if criteria(n) { s + n } else { s }))
+}

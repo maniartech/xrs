@@ -13,6 +13,8 @@ Go (https://go.dev)
                    assembly for Exp, Log and Hypot (exp_amd64.s, log_amd64.s,
                    hypot_amd64.s); see also the FreeBSD and Cephes notices
                    below, which Go's math package carries
+  src/go/time.rs   ported from Go 1.27's src/time (time.go, format.go)
+  src/go/sort.rs   ported from Go 1.27's src/slices (zsortordered.go, sort.go)
 
   Copyright 2009 The Go Authors.
   

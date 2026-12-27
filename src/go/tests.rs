@@ -436,3 +436,42 @@ fn time_matches_go() {
         failures.join("\n")
     );
 }
+
+#[test]
+fn slices_sort_matches_go() {
+    let cases = lines("slicesort.jsonl");
+    let bits = |j: &J| -> Vec<u64> {
+        j.as_array()
+            .unwrap()
+            .iter()
+            .map(|v| f64_of(v).to_bits())
+            .collect()
+    };
+    let mut failures = Vec::new();
+    for c in &cases {
+        let mut x: Vec<f64> = bits(&c["in"]).into_iter().map(f64::from_bits).collect();
+        super::sort::sort_floats(&mut x);
+        // NaN payloads can differ; everything else must be the same bits.
+        let got: Vec<u64> = x
+            .iter()
+            .map(|f| if f.is_nan() { 0 } else { f.to_bits() })
+            .collect();
+        let want: Vec<u64> = bits(&c["out"])
+            .into_iter()
+            .map(|b| if f64::from_bits(b).is_nan() { 0 } else { b })
+            .collect();
+        if got != want && failures.len() < 5 {
+            failures.push(format!(
+                "n={}: first difference at {:?}",
+                x.len(),
+                got.iter().zip(&want).position(|(a, b)| a != b)
+            ));
+        }
+    }
+    assert!(
+        failures.is_empty(),
+        "of {} cases:\n{}",
+        cases.len(),
+        failures.join("\n")
+    );
+}
