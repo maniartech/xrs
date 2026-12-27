@@ -16,6 +16,10 @@ if command -v node >/dev/null; then
         --manifest-path tools/wasm-math/Cargo.toml --target-dir target/wasm-math
     node tools/wasm-math/run.mjs \
         target/wasm-math/wasm32-unknown-unknown/release/xrs_wasm_math.wasm tests/data/go/math
+    cargo build --quiet --release --target wasm32-unknown-unknown \
+        --manifest-path tools/wasm-vectors/Cargo.toml --target-dir target/wasm-vectors
+    node tools/wasm-vectors/run.mjs \
+        target/wasm-vectors/wasm32-unknown-unknown/release/xrs_wasm_vectors.wasm tests/data/vectors.jsonl
 else
-    echo "node not found: skipping the wasm32 math replay"
+    echo "node not found: skipping the wasm32 replays"
 fi

@@ -1,0 +1,19 @@
+# Builds xrs and the vector replay's codec for wasm32, so that
+# scripts/check.sh can replay every recorded Go call (tests/data/vectors.jsonl)
+# in Node: the browser engine runs this build of xrs.
+[package]
+name = "xrs-wasm-vectors"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+path = "src/lib.rs"
+
+[dependencies]
+xrs = { path = "../.." }
+serde_json = { version = "1", features = ["float_roundtrip"] }
+
+# Not part of xrs's build.
+[workspace]

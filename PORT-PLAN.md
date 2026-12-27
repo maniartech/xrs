@@ -26,7 +26,7 @@ The license itself is still deferred.
 | X8a statistics (descriptive) | done: 74 functions, all their 947 vectors; Go's `slices.Sort` (pdqsort) in `src/go/sort.rs`; the 4 callback extras |
 | X8b statistics (distributions) | done: 17 functions; all 1,265 statistics vectors; gonum's mathext/Cephes and distuv in `src/special/`, checked on 15,000 gonum calls |
 | X9 finance | done: 62 functions, all 1,035 vectors (193 curated); `Time`-based day counts shared with datetime; every xlib function ported |
-| X10 switch over | next |
+| X10 switch over | done: `native` is uexl-rs `xlib`'s default, the REPL's `xlib` feature and the playground engine's (xrs in the same wasm module, no TinyGo); all 4,903 vectors replayed on wasm32 too |
 
 The table from `cargo test --test vectors -- --nocapture`:
 
@@ -193,6 +193,13 @@ pushed.
 - **Unported functions just return `not-implemented`,** so you can turn on `native` early
   and watch it fill in.
 
+**Done in X10:** `default = ["native"]`; `go` stays as the test oracle, run with
+`--no-default-features --features go` (the vector replay and the differential test). The
+REPL's `xlib` feature is xrs, and `xlib-go` is cgo. `uexl-wasm --features xlib` compiles xrs
+into the engine instead of calling the TinyGo module through `setXlib`, which is gone; it
+exports `hasXlib()` for the page. `cargo test -p xlib` now replays the vectors through
+`xlib` → xrs as well. See `docs/learning/12-switch-over.md`.
+
 xrs doesn't depend on uexl-rs. uexl-rs depends on xrs by path (`../xrs`) while both are
 local, and by git later.
 
@@ -278,8 +285,8 @@ can't just read the system clock. Add a `xrs::host` hook:
 seeded from `RandomState` (a fixed seed on `wasm32-unknown-unknown`), and `tests/host.rs`.
 **Done in X7 (the clock half):** `xrs::host::set_clock(fn() -> i64)`, defaulting to the system
 clock; on `wasm32-unknown-unknown` the calls that read it (`Now`, `Today`, and `DateValue` of a
-day and month) return an error until a clock is set. uexl-wasm installing `Math.random` and
-`Date.now` is part of X10, when the playground switches to the native backend.
+day and month) return an error until a clock is set.
+**Done in X10:** uexl-wasm's `#[wasm_bindgen(start)]` installs `Math.random` and `Date.now`.
 
 ### 4.5 The 4 callback functions
 
@@ -290,7 +297,8 @@ how criteria are written (ADR-0002). Ordinary unit tests cover them.
 **Done in X8a:** `calc::sum_if`, `statistics::average_if` (with `Option<&[f64]>` for Go's
 nil-or-not range), `statistics::count_if` (`Fn(&Value) -> bool`) and `statistics::max_if`
 (which keeps xlib's start from `v[0]`, and returns Go's index panic for an empty slice), in
-`tests/extras.rs`.
+`tests/extras.rs`. Since X10, `xlib`'s native backend re-exports xrs's modules, so Rust code
+reaches them as `xlib::calc::sum_if` etc.; `XlLib` still leaves them out.
 
 ---
 
