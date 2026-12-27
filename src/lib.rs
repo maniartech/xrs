@@ -32,7 +32,12 @@ pub mod datetime;
 pub mod engineering;
 mod error;
 pub mod finance;
+// Used by the packages as they're ported; until then some items are unused.
+#[allow(dead_code)]
+mod go;
 pub mod information;
+#[allow(dead_code)]
+mod internal;
 pub mod logical;
 pub mod statistics;
 pub mod text;

@@ -3,6 +3,8 @@
 
 use std::fmt;
 
+use crate::Value;
+
 /// The result of every xlib function.
 pub type Result<T, E = Error> = std::result::Result<T, E>;
 
@@ -101,7 +103,66 @@ impl ErrorCode {
     }
 }
 
+// Used by the packages as they're ported.
+#[allow(dead_code)]
 impl Error {
+    /// Go `core.NewError(code, message)`. Go's `Error()` prints it as
+    /// `[code] message`, and that's what [`Error::message`] holds.
+    pub(crate) fn new(code: ErrorCode, message: &str) -> Self {
+        Self {
+            message: format!("[{}] {message}", code.as_go()),
+            code,
+        }
+    }
+
+    /// Go `core.NewErrorWithContext(code, message, context)`: `Error()` adds
+    /// the context map as `: map[k1:v1 k2:v2]` (keys sorted, values as `%v`).
+    pub(crate) fn with_context(code: ErrorCode, message: &str, context: &[(&str, Value)]) -> Self {
+        if context.is_empty() {
+            return Self::new(code, message);
+        }
+        let map = Value::Map(
+            context
+                .iter()
+                .map(|(k, v)| ((*k).to_owned(), v.clone()))
+                .collect(),
+        );
+        let mut text = format!("[{}] {message}: ", code.as_go());
+        crate::go::fmt::write_value_v(&mut text, &map);
+        Self {
+            code,
+            message: text,
+        }
+    }
+
+    /// A plain Go error (`errors.New`, `fmt.Errorf`), with no xlib code.
+    pub(crate) fn plain(message: String) -> Self {
+        Self {
+            code: ErrorCode::Unspecified,
+            message,
+        }
+    }
+
+    /// Go `core.ErrInvalidInput`.
+    pub(crate) fn invalid_input() -> Self {
+        Self::new(ErrorCode::InvalidInput, "invalid input")
+    }
+
+    /// Go `core.ErrDivideBy0`.
+    pub(crate) fn divide_by_zero() -> Self {
+        Self::new(ErrorCode::DivideByZero, "cannot divide by 0")
+    }
+
+    /// Go `core.ErrInputOutOfRange`.
+    pub(crate) fn out_of_range() -> Self {
+        Self::new(ErrorCode::OutOfRange, "array index out of bounds")
+    }
+
+    /// Go `core.ErrNotImplemented`.
+    pub(crate) fn not_implemented() -> Self {
+        Self::new(ErrorCode::NotImplemented, "function not implemented")
+    }
+
     /// The error every not-yet-ported function returns. Its message differs
     /// from Go's own `not-implemented` errors (`calc.Aggregate` has one), so a
     /// stub listed in `tests/ported.txt` by mistake fails the replay.

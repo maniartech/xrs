@@ -14,8 +14,9 @@ The license itself is still deferred.
 
 | Step | State |
 |---|---|
-| X0 Scaffold | done, not committed (awaiting review) |
-| X1 Foundations | next |
+| X0 Scaffold | done (`2f265c2`) |
+| X1a Go runtime basics, `core` errors, `internal/utils` | done |
+| X1b Go's `math` package | next |
 
 The table from `cargo test --test vectors -- --nocapture`:
 

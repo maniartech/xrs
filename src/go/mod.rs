@@ -1,0 +1,15 @@
+//! The Go runtime and standard-library behaviour that xlib's answers depend
+//! on, reproduced in Rust: float formatting and parsing, float-to-int
+//! conversion, and `time.Time` printing.
+//!
+//! Each module says which Go code it copies. `tools/goprobe` records Go's own
+//! answers into `tests/data/go/`, and `tests.rs` checks these modules
+//! against them.
+
+pub(crate) mod fmt;
+pub(crate) mod int;
+pub(crate) mod parse;
+pub(crate) mod time;
+
+#[cfg(test)]
+mod tests;
