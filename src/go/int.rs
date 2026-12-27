@@ -20,3 +20,20 @@ pub(crate) fn go_int(f: f64) -> i64 {
         i64::MIN
     }
 }
+
+/// Go's `rune(f)` (`int32(f)`) for a `float64` on amd64: truncate toward
+/// zero; NaN, ±Inf and anything outside the `int32` range give `i32::MIN`.
+///
+/// gc converts straight to 32 bits (`CVTTSD2SL`), so `rune(2^32 + 65)` is
+/// `MinInt32`, not 65 as `rune(int64(f))` would give.
+pub(crate) fn go_int32(f: f64) -> i32 {
+    // The open interval (-2^31 - 1, 2^31) is exactly the floats whose
+    // truncation fits; NaN fails both comparisons.
+    if f > -2_147_483_649.0 && f < 2_147_483_648.0 {
+        #[allow(clippy::cast_possible_truncation)]
+        let i = f as i32;
+        i
+    } else {
+        i32::MIN
+    }
+}

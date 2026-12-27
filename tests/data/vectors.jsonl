@@ -4281,3 +4281,42 @@
 {"args":[{"int":3},[{"num":"3"},"int matches float","none"]],"fn":"logical.Switch","note":"int against float64 compares as float64","ok":["int matches float"],"src":"curated"}
 {"args":[{"map":[["k",{"int":1}],["k",{"int":2}]]},[{"map":[["k",{"int":2}]]},"maps match through %v","none"]],"fn":"logical.Switch","note":"%v prints the deduplicated map","ok":["maps match through %v"],"src":"curated"}
 {"args":[{"error":{"code":"out-of-range","message":"#N/A"}},["[out-of-range] #N/A","error text","none"]],"fn":"logical.Switch","note":"an error prints as Error()","ok":["error text"],"src":"curated"}
+{"args":["l","hello",[]],"fn":"text.Find","ok":["3"],"src":"curated"}
+{"args":["l","hello",["4"]],"fn":"text.Find","note":"starts at character 4","ok":["4"],"src":"curated"}
+{"args":["👍","Héllo 👍 x",[]],"fn":"text.Find","note":"positions count characters, not bytes","ok":["7"],"src":"curated"}
+{"args":["x","Héllo 👍 x",["8.9"]],"fn":"text.Find","note":"start_num is truncated","ok":["9"],"src":"curated"}
+{"args":["o","hello",["0.5"]],"fn":"text.Find","note":"a start_num below 1 means 1","ok":["5"],"src":"curated"}
+{"args":["ll","hello",["2","99"]],"fn":"text.Find","note":"only the first start_num counts","ok":["3"],"src":"curated"}
+{"args":["1234.5678","0.00"],"fn":"text.Text","ok":["1234.57"],"src":"curated"}
+{"args":["1234.5678","#,##0.00"],"fn":"text.Text","ok":["1,234.57"],"src":"curated"}
+{"args":["-1234567.891","#,##0"],"fn":"text.Text","ok":["-1,234,568"],"src":"curated"}
+{"args":["0.1234","0.0%"],"fn":"text.Text","ok":["12.3%"],"src":"curated"}
+{"args":["2.5","0"],"fn":"text.Text","note":"%.0f rounds half to even","ok":["2"],"src":"curated"}
+{"args":["1e21","General"],"fn":"text.Text","note":"FormatFloat 'f' -1: no exponent","ok":["1000000000000000000000"],"src":"curated"}
+{"args":["NaN","#,##0"],"fn":"text.Text","ok":["NaN"],"src":"curated"}
+{"args":["+Inf","#,##0.0"],"fn":"text.Text","note":"the separator logic treats +Inf as digits","ok":["+,Inf"],"src":"curated"}
+{"args":["12.5"," 0.0 "],"fn":"text.Text","note":"the format code is trimmed","ok":["12.5"],"src":"curated"}
+{"args":["1.5","0.0.0"],"fn":"text.Text","note":"decimals count everything after the first dot","ok":["1.500"],"src":"curated"}
+{"args":["1234.5","0,000.00"],"fn":"text.Text","ok":["1,234.50"],"src":"curated"}
+{"args":["0.25","#,##0.0%"],"fn":"text.Text","note":"% wins over the thousands separator","ok":["25.0%"],"src":"curated"}
+{"args":["Héllo","2"],"fn":"text.Left","note":"cuts é's bytes in half: the stray byte becomes U+FFFD","ok":["H�"],"src":"curated"}
+{"args":["Héllo 👍","3"],"fn":"text.Right","note":"starts at UTF-16 length minus num, used as a byte offset","ok":["o 👍"],"src":"curated"}
+{"args":["日本語","1","2"],"fn":"text.Mid","note":"byte offsets: two stray bytes, two U+FFFD","ok":["��"],"src":"curated"}
+{"args":["élan vital ößx"],"fn":"text.Proper","note":"upper-cases each word's first byte, so a non-ASCII first letter becomes U+FFFDs","ok":["��lan Vital ��ßx"],"src":"curated"}
+{"args":["語","日本語","3"],"fn":"text.Search","note":"s_pos is a byte offset; the result is a byte position","ok":["7"],"src":"curated"}
+{"args":["","abc","1"],"fn":"text.Search","note":"an empty needle is found at once","ok":["2"],"src":"curated"}
+{"args":["a👍b","3","1","X"],"fn":"text.Replace","note":"UTF-16 units: splitting a surrogate pair leaves U+FFFDs","ok":["a�Xb"],"src":"curated"}
+{"args":["ab","2.9"],"fn":"text.Rept","ok":["abab"],"src":"curated"}
+{"args":["4294967361"],"fn":"text.Char","note":"rune(float64) converts to 32 bits: out of range is MinInt32, so U+FFFD","ok":["�"],"src":"curated"}
+{"args":["4294967361"],"fn":"text.Unichar","note":"rune(int64(f)) keeps the low 32 bits: 65, A","ok":["A"],"src":"curated"}
+{"args":["ßtraße ᾳ"],"fn":"text.Upper","note":"Go's simple case mapping: ß stays, ᾳ becomes ᾼ","ok":["ßTRAßE ᾼ"],"src":"curated"}
+{"args":["İSTANBUL ΣΑΣ"],"fn":"text.Lower","note":"İ lowers to plain i; no final sigma","ok":["istanbul σασ"],"src":"curated"}
+{"args":["👍"],"fn":"text.Len","note":"UTF-16 units","ok":["2"],"src":"curated"}
+{"args":["  a 　 b  "],"fn":"text.Trim","note":"Unicode spaces split fields","ok":["a b"],"src":"curated"}
+{"args":["a\tb\u0001c"],"fn":"text.Clean","note":"removes runes below 32 only","ok":["abc"],"src":"curated"}
+{"args":["ab","","-"],"fn":"text.Substitute","note":"an empty old string matches between characters","ok":["-a-b-"],"src":"curated"}
+{"args":["1.234,5",[",","."]],"fn":"text.NumberValue","ok":["1234.5"],"src":"curated"}
+{"args":["€ 12,5 %",[","]],"fn":"text.NumberValue","note":"currency, percent, custom decimal separator","ok":["1.25"],"src":"curated"}
+{"args":["0x1p-2"],"fn":"text.Value","note":"ParseFloat accepts hex floats","ok":["0.25"],"src":"curated"}
+{"args":[" 50 % "],"fn":"text.Value","ok":["0.5"],"src":"curated"}
+{"args":["$1,234.5"],"fn":"text.Value","ok":["1234.5"],"src":"curated"}

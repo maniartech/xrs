@@ -7,8 +7,9 @@
 use serde_json::Value as J;
 
 use super::fmt::{float_f, float_f_shortest, float_g, format_int, type_name, value_v};
-use super::int::go_int;
+use super::int::{go_int, go_int32};
 use super::parse::{NumError, atoi, parse_float, parse_int};
+use super::strings::{lossy, lower, rune_string, to_lower, to_upper, upper};
 use super::time::time_string;
 use crate::internal::utils;
 use crate::{ErrorCode, Value};
@@ -245,6 +246,114 @@ fn sort_matches_xlibs_bubble_sort() {
         utils::sort(&mut a);
         if a.len() != want.len() || !a.iter().zip(&want).all(|(x, y)| same_f64(*x, *y)) {
             failures.push(format!("Sort({}): go {want:?}, rust {a:?}", c["in"]));
+        }
+    }
+    check(&failures, cases.len());
+}
+
+#[test]
+fn case_mapping_matches_go() {
+    // Every character Go's unicode.ToUpper or ToLower changes, and the rest
+    // must be unchanged.
+    let mut go = std::collections::BTreeMap::new();
+    for c in lines("case.jsonl") {
+        let ch = |k: &str| char::from_u32(u32::try_from(c[k].as_u64().unwrap()).unwrap()).unwrap();
+        go.insert(ch("r"), (ch("upper"), ch("lower")));
+    }
+    let mut failures = Vec::new();
+    for c in (0..=0x10_FFFF).filter_map(char::from_u32) {
+        let want = go.get(&c).copied().unwrap_or((c, c));
+        let got = (upper(c), lower(c));
+        if got != want {
+            failures.push(format!("U+{:04X}: go {want:?}, rust {got:?}", u32::from(c)));
+        }
+    }
+    check(&failures, 0x11_0000);
+}
+
+#[test]
+fn strings_match_go() {
+    let cases = lines("strings.jsonl");
+    let mut failures = Vec::new();
+    for c in &cases {
+        let s = |k: &str| c[k].as_str().unwrap().to_owned();
+        match c["op"].as_str().unwrap() {
+            "space" => {
+                let go: Vec<u64> = c["runes"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .map(|r| r.as_u64().unwrap())
+                    .collect();
+                let rust: Vec<u64> = (0..=0x10_FFFF)
+                    .filter_map(char::from_u32)
+                    .filter(|c| c.is_whitespace())
+                    .map(|c| u64::from(u32::from(c)))
+                    .collect();
+                if go != rust {
+                    failures.push(format!(
+                        "unicode.IsSpace: go {go:?}, rust is_whitespace {rust:?}"
+                    ));
+                }
+            }
+            "char" => {
+                let f = f64_of(&c["in"]);
+                let got = rune_string(go_int32(f));
+                if got != s("out") {
+                    failures.push(format!(
+                        "string(rune({f:?})): go {:?}, rust {got:?}",
+                        s("out")
+                    ));
+                }
+            }
+            "unichar" => {
+                let f = f64_of(&c["in"]);
+                #[allow(clippy::cast_possible_truncation)] // Go's rune(int64): the low 32 bits
+                let got = rune_string(go_int(f) as i32);
+                if got != s("out") {
+                    failures.push(format!(
+                        "string(rune(int64({f:?}))): go {:?}, rust {got:?}",
+                        s("out")
+                    ));
+                }
+            }
+            "slice" => {
+                let text = s("s");
+                let i = usize::try_from(c["i"].as_u64().unwrap()).unwrap();
+                let (head, tail) = text.as_bytes().split_at(i);
+                let got = [
+                    lossy(head),
+                    lossy(tail),
+                    to_upper(&lossy(head)),
+                    to_lower(&lossy(tail)),
+                ];
+                let want = [s("head"), s("tail"), s("upper_head"), s("lower_tail")];
+                if got != want {
+                    failures.push(format!("{text:?} at {i}: go {want:?}, rust {got:?}"));
+                }
+            }
+            "case" => {
+                let text = s("s");
+                let fields: Vec<String> = c["fields"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .map(|f| f.as_str().unwrap().to_owned())
+                    .collect();
+                let got = (
+                    to_upper(&text),
+                    to_lower(&text),
+                    text.split_whitespace()
+                        .map(str::to_owned)
+                        .collect::<Vec<_>>(),
+                    text.trim().to_owned(),
+                );
+                let want = (s("upper"), s("lower"), fields, s("trimspace"));
+                if got != want {
+                    failures.push(format!("{text:?}: go {want:?}, rust {got:?}"));
+                }
+            }
+            op => failures.push(format!("unknown op {op}")),
         }
     }
     check(&failures, cases.len());

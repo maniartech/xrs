@@ -97,7 +97,7 @@ pub fn deg2rad(input: f64) -> Result<f64> {
 ///
 /// Go signature: `func Even(input float64) float64`
 ///
-/// Built on [`super::floor`] and [`super::ceiling`] with significance 2, so
+/// Built on [`super::floor()`] and [`super::ceiling()`] with significance 2, so
 /// `ceiling`'s rounding to 12 decimals applies to positive numbers.
 pub fn even(input: f64) -> Result<f64> {
     if input < 0.0 {

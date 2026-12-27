@@ -2,7 +2,8 @@
 //
 // xlib relies on Go behaviour that Rust does differently: how floats are
 // printed (fmt, strconv), how strings are parsed, how a float converts to
-// an int, how fmt prints an `any`, and the math package's last bits. This
+// an int, how fmt prints an `any`, the math package's last bits, and how
+// byte strings and case mapping work (strings.go). This
 // program runs those operations in Go on many inputs and writes the
 // answers to tests/data/go/, where src/go/*'s tests compare against them.
 //
@@ -56,6 +57,9 @@ func main() {
 	write(*out, "times.jsonl", times())
 	write(*out, "sort.jsonl", sorts())
 	writeMath(*out)
+	// Last, so the shared random source gives the earlier files the same inputs.
+	write(*out, "case.jsonl", cases())
+	write(*out, "strings.jsonl", strs())
 }
 
 // checkCopy fails if xutils/ differs from xlib's internal/utils.

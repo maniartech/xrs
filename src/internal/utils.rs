@@ -1,9 +1,9 @@
 //! Go `internal/utils`: the conversions and helpers xlib's packages share.
 //!
 //! Ported: `ToFloat64`, `ToInt`, `ToString`, `Sort`, `NotDigit`. The rest of
-//! the Go package is either unused outside it or comes with the package that
-//! needs it (`ToUTF16String` with `text`, because it depends on Go's byte
-//! strings).
+//! the Go package is either unused outside it or lives elsewhere:
+//! `ToUTF16String` is [`crate::go::strings::lossy`], since it only makes
+//! sense for Go's byte strings.
 
 use crate::go::fmt::{type_name, value_v};
 use crate::go::int::go_int;

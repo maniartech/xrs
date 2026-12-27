@@ -19,8 +19,9 @@ The license itself is still deferred.
 | X2 uexl-rs wiring | done: `native` backend, REPL `xlib-native`, curated cases, differential test (§3.3, §4.3) |
 | X3 logical + information | done: 26 functions, all 396 vectors; 530k random calls match Go |
 | Re-record from #33 | done: uexl-rs `c08b39d` builds xlib from `../x-fixes`; 4,239 vectors, 7 new names stubbed, NA's code applied |
-| X4 calc | done: 69 functions, all 827 vectors; 270k random calls match Go; `xrs::host::set_rng` (§4.4) |
-| X5 text | next |
+| X4 calc | done: 69 functions, all 827 vectors; 810k random calls match Go; `xrs::host::set_rng` (§4.4) |
+| X5 text | done: 29 functions, all 373 vectors; 356k random calls match Go; Go's byte strings and case mapping in `src/go/strings.rs` |
+| X6 engineering | next |
 
 The table from `cargo test --test vectors -- --nocapture`:
 
@@ -33,10 +34,10 @@ The table from `cargo test --test vectors -- --nocapture`:
 | information | 14/14 | 227/227 |
 | logical | 12/12 | 169/169 |
 | statistics | 0/91 | 0/1029 |
-| text | 0/29 | 0/334 |
-| **all** | **95/360** | **1223/4283** |
+| text | 29/29 | 373/373 |
+| **all** | **124/360** | **1596/4322** |
 
-The vectors are from xlib `56edfeb` (PR #33's branch), synced from uexl-rs `6f7c2ba`
+The vectors are from xlib `56edfeb` (PR #33's branch), synced from uexl-rs `2eef0ef`
 (`tests/data/VERSION`).
 
 The goal: xrs becomes a pure-Rust copy of xlib (`maniartech/x`, the Go Excel-function
@@ -270,7 +271,7 @@ can't just read the system clock. Add a `xrs::host` hook:
 
 **Done in X4 (the RNG half):** `xrs::host::set_rng(fn() -> f64)`, defaulting to SplitMix64
 seeded from `RandomState` (a fixed seed on `wasm32-unknown-unknown`), and `tests/host.rs`.
-`set_clock` comes with `Now`/`Today` in X6. uexl-wasm installing `Math.random` (and later
+`set_clock` comes with `Now`/`Today` in X7 (datetime). uexl-wasm installing `Math.random` (and later
 `Date.now`) is part of X10, when the playground switches to the native backend.
 
 ### 4.5 The 4 callback functions

@@ -8,7 +8,7 @@ cargo clippy --all-targets -- -D warnings
 cargo test
 # The port must build for the browser, with no Go or JavaScript host.
 cargo build --lib --target wasm32-unknown-unknown
-cargo doc --no-deps --quiet
+RUSTDOCFLAGS="-D warnings" cargo doc --no-deps --quiet --document-private-items
 # The math port must give Go's bits in the browser too (no hardware FMA
 # there: f64::mul_add is software). Needs Node; skipped without it.
 if command -v node >/dev/null; then
