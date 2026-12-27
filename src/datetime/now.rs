@@ -1,14 +1,12 @@
 //! Go `datetime/now.go`.
 
-// Stub file: every function returns `not-implemented` until it is ported.
-// Remove this allow when the last stub here is gone.
-#![allow(unused_variables)]
-
-use crate::{Error, Result};
+use crate::Result;
 
 /// Go `datetime.Now`. Now returns the current date and time.
 ///
 /// Go signature: `func Now() time.Time`
+///
+/// The clock is [`crate::host::set_clock`]'s, or the system's.
 pub fn now() -> Result<i64> {
-    Err(Error::not_ported("datetime.Now"))
+    crate::host::now_ms()
 }

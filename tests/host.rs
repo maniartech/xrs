@@ -68,3 +68,25 @@ fn random_functions() {
 fn shape(m: Vec<Vec<f64>>) -> (usize, usize) {
     (m.len(), m.first().map_or(0, Vec::len))
 }
+
+/// `set_clock` drives `Now`, `Today` and `DateValue` of a day and month.
+/// (Its own test: no other test in this file reads the clock.)
+#[test]
+fn clock_functions() {
+    use xrs::{Value, datetime};
+    // The system clock by default: some time after this was written.
+    let before = datetime::now().unwrap();
+    assert!(before > 1_798_000_000_000, "{before}"); // 2026-12
+    assert!(datetime::today().unwrap() >= before);
+
+    host::set_clock(|| 1_706_659_200_000); // 2024-01-31 00:00 UTC
+    assert_eq!(datetime::now().unwrap(), 1_706_659_200_000);
+    assert_eq!(datetime::today().unwrap(), 1_706_659_200_000);
+    // "day-month" takes the clock's year: 2024-03-05.
+    let v = datetime::date_value(&Value::Str("5-mar".into())).unwrap();
+    assert_eq!(
+        v,
+        datetime::date_value(&Value::Str("2024-3-5".into())).unwrap()
+    );
+    assert_eq!(v, 45356.0);
+}

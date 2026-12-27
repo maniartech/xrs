@@ -6,6 +6,12 @@
 //! a small built-in generator by default, or the program's own source set
 //! with [`set_rng`] (in the browser, `Math.random`).
 //!
+//! `datetime.Now`, `Today`, and `DateValue` of a day and month with no year,
+//! read the clock the same way: the system clock by default, or the
+//! program's own with [`set_clock`]. `wasm32-unknown-unknown` has no system
+//! clock, so there those calls fail until a clock is set (in the browser,
+//! `Date.now`).
+//!
 //! No test can check these functions against Go's answers, since every call
 //! differs; `tests/host.rs` checks their ranges and shapes instead.
 
@@ -49,4 +55,43 @@ fn splitmix() -> f64 {
     #[allow(clippy::cast_precision_loss)] // 53 bits fit an f64 exactly
     let f = (z >> 11) as f64;
     f / (1_u64 << 53) as f64
+}
+
+static CLOCK: RwLock<Option<fn() -> i64>> = RwLock::new(None);
+
+/// Replaces the clock for the whole process. `clock` must return the
+/// current time as Unix milliseconds (`Date.now()` in JavaScript).
+///
+/// ```
+/// xrs::host::set_clock(|| 1_706_659_200_000); // 2024-01-31
+/// assert_eq!(xrs::datetime::now().unwrap(), 1_706_659_200_000);
+/// ```
+pub fn set_clock(clock: fn() -> i64) {
+    *CLOCK.write().unwrap_or_else(PoisonError::into_inner) = Some(clock);
+}
+
+/// The current time in Unix milliseconds: Go's `time.Now().UnixMilli()`.
+pub(crate) fn now_ms() -> crate::Result<i64> {
+    let hook = *CLOCK.read().unwrap_or_else(PoisonError::into_inner);
+    match hook {
+        Some(clock) => Ok(clock()),
+        None => system_clock(),
+    }
+}
+
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
+fn system_clock() -> crate::Result<i64> {
+    use std::time::{SystemTime, UNIX_EPOCH};
+    let ms = match SystemTime::now().duration_since(UNIX_EPOCH) {
+        Ok(d) => i64::try_from(d.as_millis()).unwrap_or(i64::MAX),
+        Err(e) => i64::try_from(e.duration().as_millis()).map_or(i64::MIN, |m| -m),
+    };
+    Ok(ms)
+}
+
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
+fn system_clock() -> crate::Result<i64> {
+    Err(crate::Error::plain(
+        "no clock on wasm32-unknown-unknown: call xrs::host::set_clock".to_owned(),
+    ))
 }

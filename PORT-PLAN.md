@@ -22,23 +22,24 @@ The license itself is still deferred.
 | X4 calc | done: 69 functions, all 827 vectors; 810k random calls match Go; `xrs::host::set_rng` (§4.4) |
 | X5 text | done: 29 functions, all 373 vectors; 356k random calls match Go; Go's byte strings and case mapping in `src/go/strings.rs` |
 | X6 engineering | done: 55 functions, all 656 vectors; 664k random calls match Go; Go's `math/cmplx` and complex `/` in `src/go/math/cmplx.rs` |
-| X7 datetime | next |
+| X7 datetime | done: 28 functions, all 351 vectors; 320k random calls match Go; Go's `time.Date`/`AddDate`/`Sub`/`Parse` in `src/go/time.rs`; `xrs::host::set_clock` |
+| X8a statistics (descriptive) | next |
 
 The table from `cargo test --test vectors -- --nocapture`:
 
 | Package | Functions ported | Vectors gated |
 |---|---|---|
 | calc | 69/69 | 827/827 |
-| datetime | 0/28 | 0/252 |
+| datetime | 28/28 | 351/351 |
 | engineering | 55/55 | 656/656 |
 | finance | 0/62 | 0/842 |
 | information | 14/14 | 227/227 |
 | logical | 12/12 | 169/169 |
 | statistics | 0/91 | 0/1029 |
 | text | 29/29 | 373/373 |
-| **all** | **179/360** | **2252/4375** |
+| **all** | **207/360** | **2603/4474** |
 
-The vectors are from xlib `56edfeb` (PR #33's branch), synced from uexl-rs `1a73540`
+The vectors are from xlib `56edfeb` (PR #33's branch), synced from uexl-rs `0640578`
 (`tests/data/VERSION`).
 
 The goal: xrs becomes a pure-Rust copy of xlib (`maniartech/x`, the Go Excel-function
@@ -272,8 +273,10 @@ can't just read the system clock. Add a `xrs::host` hook:
 
 **Done in X4 (the RNG half):** `xrs::host::set_rng(fn() -> f64)`, defaulting to SplitMix64
 seeded from `RandomState` (a fixed seed on `wasm32-unknown-unknown`), and `tests/host.rs`.
-`set_clock` comes with `Now`/`Today` in X7 (datetime). uexl-wasm installing `Math.random` (and later
-`Date.now`) is part of X10, when the playground switches to the native backend.
+**Done in X7 (the clock half):** `xrs::host::set_clock(fn() -> i64)`, defaulting to the system
+clock; on `wasm32-unknown-unknown` the calls that read it (`Now`, `Today`, and `DateValue` of a
+day and month) return an error until a clock is set. uexl-wasm installing `Math.random` and
+`Date.now` is part of X10, when the playground switches to the native backend.
 
 ### 4.5 The 4 callback functions
 

@@ -4270,6 +4270,105 @@
 {"args":["1.9","2.5","-1","0.5"],"fn":"calc.Sequence","note":"rows and columns are truncated","ok":[[["-1","-0.5"]]],"src":"curated"}
 {"args":["NaN","2","1","1"],"fn":"calc.Sequence","note":"NaN rows give an empty matrix","ok":[[]],"src":"curated"}
 {"args":["2","2","1e16","1"],"fn":"calc.Sequence","note":"1e16 + 1 rounds back to 1e16","ok":[[["1e+16","1e+16"],["1e+16","1e+16"]]],"src":"curated"}
+{"args":[1678838400000,1706659200000,"Y"],"fn":"datetime.DateDif","ok":["1"],"src":"curated"}
+{"args":[1678838400000,1706659200000,"M"],"fn":"datetime.DateDif","note":"months ignore the day","ok":["10"],"src":"curated"}
+{"args":[1678838400000,1706659200000,"D"],"fn":"datetime.DateDif","ok":["322"],"src":"curated"}
+{"args":[1678838400000,1706659200000,"MD"],"fn":"datetime.DateDif","ok":["16"],"src":"curated"}
+{"args":[1678838400000,1706659200000,"YM"],"fn":"datetime.DateDif","ok":["-2"],"src":"curated"}
+{"args":[1678838400000,1706659200000,"YD"],"fn":"datetime.DateDif","ok":["-43"],"src":"curated"}
+{"args":[1706659200000,1709251200000,"MD"],"fn":"datetime.DateDif","note":"day 1 in January: negative","ok":["-30"],"src":"curated"}
+{"args":[1706659200000,1709164800000,"YM"],"fn":"datetime.DateDif","note":"Feb 31 rolls into March","ok":["2"],"src":"curated"}
+{"args":[1704088800000,1704304800000,"D"],"fn":"datetime.DateDif","note":"fractional days","ok":["2.5"],"src":"curated"}
+{"args":[1714521600000,1675209600000,"M"],"fn":"datetime.DateDif","note":"end before start","ok":["-15"],"src":"curated"}
+{"args":[-9223372036854775807,9223372036854775807,"D"],"fn":"datetime.DateDif","note":"Sub saturates","ok":["106751.99116730066"],"src":"curated"}
+{"args":[1678838400000,1706659200000,"y"],"err":{"code":"invalid-input","message":"[invalid-input] invalid input"},"fn":"datetime.DateDif","note":"units are case-sensitive","src":"curated"}
+{"args":["2024/feb/29"],"fn":"datetime.DateValue","ok":["45351"],"src":"curated"}
+{"args":["2023-February-29"],"fn":"datetime.DateValue","note":"rolls over to March 1","ok":["44986"],"src":"curated"}
+{"args":["1900-1-1"],"fn":"datetime.DateValue","note":"day zero is 1","ok":["1"],"src":"curated"}
+{"args":["1900-3-1"],"fn":"datetime.DateValue","note":"Excel's fake Feb 29, 1900","ok":["61"],"src":"curated"}
+{"args":["2024-13-5"],"fn":"datetime.DateValue","note":"month 13 is next January","ok":["45662"],"src":"curated"}
+{"args":["2024-0-0"],"fn":"datetime.DateValue","ok":["45260"],"src":"curated"}
+{"args":["2024-ja-1"],"err":{"code":"invalid-input","message":"[invalid-input] invalid input"},"fn":"datetime.DateValue","note":"fewer than 3 letters","src":"curated"}
+{"args":["2024-JANUARY-x"],"err":{"code":"unsupported-type","message":"[unsupported-type] cannot convert value to int: map[type:string value:x]"},"fn":"datetime.DateValue","src":"curated"}
+{"args":["x-jan"],"err":{"code":"unsupported-type","message":"[unsupported-type] cannot convert value to int: map[type:string value:x]"},"fn":"datetime.DateValue","note":"day-month with a bad day: an error before the clock is read","src":"curated"}
+{"args":["2024-1-2-3"],"err":{"code":"invalid-input","message":"[invalid-input] invalid input"},"fn":"datetime.DateValue","src":"curated"}
+{"args":["2024--5"],"err":{"code":"unsupported-type","message":"[unsupported-type] cannot convert value to int: map[type:string value:]"},"fn":"datetime.DateValue","note":"an empty month is all digits, then not a number","src":"curated"}
+{"args":[{"time":1706745599999}],"fn":"datetime.DateValue","note":"the time of day is dropped","ok":["45322"],"src":"curated"}
+{"args":[{"time":-14818723200000}],"fn":"datetime.DateValue","note":"before 1900","ok":["-106749.99116730066"],"src":"curated"}
+{"args":[{"time":10426838400000}],"fn":"datetime.DateValue","note":"over 292 years from 1900: Sub saturates","ok":["106753.99116730066"],"src":"curated"}
+{"args":["9999999999999999999-1-1"],"err":{"code":"unsupported-type","message":"[unsupported-type] cannot convert value to int: map[type:string value:9999999999999999999]"},"fn":"datetime.DateValue","src":"curated"}
+{"args":["13:45:30"],"fn":"datetime.TimeValue","ok":[-2208939270000],"src":"curated"}
+{"args":["7:05"],"fn":"datetime.TimeValue","ok":[-2208963300000],"src":"curated"}
+{"args":["7:05 PM"],"fn":"datetime.TimeValue","ok":[-2208920100000],"src":"curated"}
+{"args":["07:05:09 AM"],"fn":"datetime.TimeValue","ok":[-2208963291000],"src":"curated"}
+{"args":["12:00 AM"],"fn":"datetime.TimeValue","note":"midnight","ok":[-2208988800000],"src":"curated"}
+{"args":["12:30:45.75"],"fn":"datetime.TimeValue","note":"fraction dropped","ok":[-2208943755000],"src":"curated"}
+{"args":["  9:15  "],"fn":"datetime.TimeValue","note":"trimmed","ok":[-2208955500000],"src":"curated"}
+{"args":["1:05  PM"],"fn":"datetime.TimeValue","note":"any run of spaces","ok":[-2208941700000],"src":"curated"}
+{"args":["1:05 pm"],"err":{"code":"","message":"timevalue: invalid time format: 1:05 pm"},"fn":"datetime.TimeValue","note":"pm must be upper case","src":"curated"}
+{"args":["24:00"],"err":{"code":"","message":"timevalue: invalid time format: 24:00"},"fn":"datetime.TimeValue","src":"curated"}
+{"args":["12:60"],"err":{"code":"","message":"timevalue: invalid time format: 12:60"},"fn":"datetime.TimeValue","src":"curated"}
+{"args":["13:00 PM"],"err":{"code":"","message":"timevalue: invalid time format: 13:00 PM"},"fn":"datetime.TimeValue","note":"13 is out of range for the PM layouts, and the 24-hour ones leave \" PM\" over","src":"curated"}
+{"args":["1:5"],"err":{"code":"","message":"timevalue: invalid time format: 1:5"},"fn":"datetime.TimeValue","src":"curated"}
+{"args":[1706659200000,"1"],"fn":"datetime.WeekDay","ok":["4"],"src":"curated"}
+{"args":[1706659200000,"2"],"fn":"datetime.WeekDay","ok":["3"],"src":"curated"}
+{"args":[1706659200000,"3"],"fn":"datetime.WeekDay","note":"Monday is 0","ok":["2"],"src":"curated"}
+{"args":[1706659200000,"11"],"fn":"datetime.WeekDay","ok":["3"],"src":"curated"}
+{"args":[1706659200000,"12"],"fn":"datetime.WeekDay","ok":["2"],"src":"curated"}
+{"args":[1706659200000,"16"],"fn":"datetime.WeekDay","ok":["5"],"src":"curated"}
+{"args":[1706659200000,"17"],"fn":"datetime.WeekDay","ok":["4"],"src":"curated"}
+{"args":[1706659200000,"4"],"err":{"code":"invalid-input","message":"[invalid-input] invalid input"},"fn":"datetime.WeekDay","note":"invalid","src":"curated"}
+{"args":[1704067200000,1706659200000,"1",[]],"fn":"datetime.NetworkDaysIntl","ok":["23"],"src":"curated"}
+{"args":[1706659200000,1704067200000,"11",[]],"fn":"datetime.NetworkDaysIntl","note":"reversed: negative","ok":["-27"],"src":"curated"}
+{"args":[1704067200000,1709164800000,"0000011",[1706832000000,1707091200000]],"fn":"datetime.NetworkDaysIntl","note":"a 7-character mask","ok":["42"],"src":"curated"}
+{"args":[1704067200000,1706659200000,"7",[1704326400000]],"fn":"datetime.NetworkDaysIntl","ok":["22"],"src":"curated"}
+{"args":[1704240000000,1704240000000,"1é1000",[]],"fn":"datetime.NetworkDaysIntl","note":"mask positions are byte offsets: the 1 after é is Thursday, so a Wednesday counts","ok":["1"],"src":"curated"}
+{"args":[1704067200000,1706659200000,"18",[]],"err":{"code":"invalid-input","message":"[invalid-input] invalid input"},"fn":"datetime.NetworkDaysIntl","src":"curated"}
+{"args":[1704067200000,1706659200000,"1",[]],"fn":"datetime.NetWorkDaysIntl","ok":["23"],"src":"curated"}
+{"args":[1706659200000,1704067200000,"11",[]],"fn":"datetime.NetWorkDaysIntl","note":"reversed: negative","ok":["-27"],"src":"curated"}
+{"args":[1704067200000,1709164800000,"0000011",[1706832000000,1707091200000]],"fn":"datetime.NetWorkDaysIntl","note":"a 7-character mask","ok":["42"],"src":"curated"}
+{"args":[1704067200000,1706659200000,"7",[1704326400000]],"fn":"datetime.NetWorkDaysIntl","ok":["22"],"src":"curated"}
+{"args":[1704240000000,1704240000000,"1é1000",[]],"fn":"datetime.NetWorkDaysIntl","note":"mask positions are byte offsets: the 1 after é is Thursday, so a Wednesday counts","ok":["1"],"src":"curated"}
+{"args":[1704067200000,1706659200000,"18",[]],"err":{"code":"invalid-input","message":"[invalid-input] invalid input"},"fn":"datetime.NetWorkDaysIntl","src":"curated"}
+{"args":[1706659200000,"10","1",[]],"fn":"datetime.WorkDayIntl","ok":["45334"],"src":"curated"}
+{"args":[1706659200000,"-10","11",[1706832000000,1707091200000]],"fn":"datetime.WorkDayIntl","ok":["45306"],"src":"curated"}
+{"args":[1706659200000,"5","7",[1706832000000,1707091200000]],"fn":"datetime.WorkDayIntl","ok":["45328"],"src":"curated"}
+{"args":[1706715000000,"3.9","2",[1706788800000]],"fn":"datetime.WorkDayIntl","note":"time of day kept; holidays matched by date","ok":["45326.645833333336"],"src":"curated"}
+{"args":[1706659200000,"0","3",[]],"fn":"datetime.WorkDayIntl","ok":["45320"],"src":"curated"}
+{"args":[1706659200000,"3","14",[]],"err":{"code":"","message":"workday.intl: unsupported weekend code: 14"},"fn":"datetime.WorkDayIntl","note":"unsupported code","src":"curated"}
+{"args":[1706659200000,"3","0000011",[]],"err":{"code":"","message":"workday.intl: invalid weekend code: 0000011"},"fn":"datetime.WorkDayIntl","note":"masks are not supported","src":"curated"}
+{"args":[1706745600000,"3",[1707091200000,1706832000000]],"fn":"datetime.WorkDay","note":"drops the first holiday, not the matched one","ok":[1707264000000],"src":"curated"}
+{"args":[1706745600000,"-5",[]],"fn":"datetime.WorkDay","note":"never steps back","ok":[1706745600000],"src":"curated"}
+{"args":[1706792400000,"1",[]],"fn":"datetime.WorkDay","note":"time of day dropped","ok":[1706832000000],"src":"curated"}
+{"args":["2024","2","30"],"fn":"datetime.Date","note":"Feb 30 is March 1","ok":[1709251200000],"src":"curated"}
+{"args":["9.3e18","1","1"],"fn":"datetime.Date","note":"the year wraps","ok":[-62167257216000],"src":"curated"}
+{"args":["2024","-9.2e18","1"],"fn":"datetime.Date","ok":[-1681051154549898240],"src":"curated"}
+{"args":[1706696430400,1],"fn":"datetime.EDate","note":"to Feb 29, time kept","ok":[1709202030400],"src":"curated"}
+{"args":[1706659200000,-9223372036854775807],"fn":"datetime.EDate","note":"month arithmetic wraps","ok":[1706659200000],"src":"curated"}
+{"args":[1705276800000,25],"fn":"datetime.EOMonth","ok":[1772236800000],"src":"curated"}
+{"args":[1705276800000,9223372036854775807],"fn":"datetime.EOMonth","ok":[1701302400000],"src":"curated"}
+{"args":[25,-30,3700],"fn":"datetime.Time","ok":[-2208896900000],"src":"curated"}
+{"args":[1706659200000,1711843200000],"fn":"datetime.Days360","ok":["60"],"src":"curated"}
+{"args":[1706572800000,1711843200000],"fn":"datetime.Days360","ok":["60"],"src":"curated"}
+{"args":[1711843200000,1706572800000],"fn":"datetime.Days360","ok":["-60"],"src":"curated"}
+{"args":[1704067200000,1719792000000,"0"],"fn":"datetime.YearFrac","ok":["0.5"],"src":"curated"}
+{"args":[1704067200000,1719792000000,"1"],"fn":"datetime.YearFrac","ok":["0.4972677595628415"],"src":"curated"}
+{"args":[1704067200000,1719792000000,"2"],"fn":"datetime.YearFrac","ok":["0.5055555555555555"],"src":"curated"}
+{"args":[1704067200000,1719792000000,"3"],"fn":"datetime.YearFrac","ok":["0.4986301369863014"],"src":"curated"}
+{"args":[1704067200000,1719792000000,"4"],"err":{"code":"invalid-input","message":"[invalid-input] invalid input"},"fn":"datetime.YearFrac","src":"curated"}
+{"args":[1672531200000,1719792000000,"1"],"fn":"datetime.YearFrac","note":"both leap years or 365","ok":["0.7493150684931507"],"src":"curated"}
+{"args":[1704499200000,"1"],"fn":"datetime.WeekNum","ok":["1"],"src":"curated"}
+{"args":[1704499200000,"2"],"fn":"datetime.WeekNum","ok":["1"],"src":"curated"}
+{"args":[1704499200000,"11"],"fn":"datetime.WeekNum","ok":["1"],"src":"curated"}
+{"args":[1704499200000,"12"],"fn":"datetime.WeekNum","ok":["1"],"src":"curated"}
+{"args":[1704499200000,"16"],"fn":"datetime.WeekNum","ok":["1"],"src":"curated"}
+{"args":[1704499200000,"21"],"fn":"datetime.WeekNum","ok":["1"],"src":"curated"}
+{"args":[1704499200000,"99"],"fn":"datetime.WeekNum","ok":["1"],"src":"curated"}
+{"args":[1672531200000],"fn":"datetime.WeekNumIso","note":"before the first Monday: week 0","ok":["1"],"src":"curated"}
+{"args":[1609632000000],"fn":"datetime.IsoWeekNum","note":"ISO week 53 of 2020","ok":["53"],"src":"curated"}
+{"args":["1900"],"fn":"datetime.IsLeapYear","ok":[false],"src":"curated"}
+{"args":["2000.9"],"fn":"datetime.IsLeapYear","ok":[true],"src":"curated"}
+{"args":[1709251200000,-2208988800000],"fn":"datetime.Days","ok":["45351"],"src":"curated"}
 {"args":["1","lbm","g"],"fn":"engineering.Convert","note":"mass","ok":["453.59237"],"src":"curated"}
 {"args":["2.5","mi","m"],"fn":"engineering.Convert","note":"distance","ok":["4023.36"],"src":"curated"}
 {"args":["90","min","hr"],"fn":"engineering.Convert","note":"time","ok":["1.5"],"src":"curated"}

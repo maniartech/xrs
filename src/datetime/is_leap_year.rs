@@ -1,14 +1,14 @@
 //! Go `datetime/is_leap_year.go`.
 
-// Stub file: every function returns `not-implemented` until it is ported.
-// Remove this allow when the last stub here is gone.
-#![allow(unused_variables)]
-
-use crate::{Error, Result};
+use crate::Result;
+use crate::go::int::go_int;
 
 /// Go `datetime.IsLeapYear`. IsLeapYear finds out of the year inputed is a leap year or not in boolean form.
 ///
 /// Go signature: `func IsLeapYear(year float64) bool`
+///
+/// `year` goes through Go's `int(year)` (NaN and ±Inf become `MinInt64`, a leap year).
 pub fn is_leap_year(year: f64) -> Result<bool> {
-    Err(Error::not_ported("datetime.IsLeapYear"))
+    let y = go_int(year);
+    Ok(y % 4 == 0 && (y % 100 != 0 || y % 400 == 0))
 }

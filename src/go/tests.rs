@@ -358,3 +358,81 @@ fn strings_match_go() {
     }
     check(&failures, cases.len());
 }
+
+#[test]
+fn time_matches_go() {
+    use super::time::{Time, parse_clock};
+    let ints = |j: &J| -> Vec<i64> {
+        j.as_array()
+            .unwrap()
+            .iter()
+            .map(|v| v.as_i64().unwrap())
+            .collect()
+    };
+    let date_of = |v: &[i64]| Time::date(v[0], v[1], v[2], v[3], v[4], v[5], v[6]);
+    let fields = |t: Time| -> Vec<i64> {
+        let (y, m, d) = t.ymd();
+        let (h, mi, s) = t.clock();
+        let (iy, iw) = t.iso_week();
+        vec![
+            y,
+            m,
+            d,
+            h,
+            mi,
+            s,
+            t.nanosecond(),
+            t.weekday(),
+            t.year_day(),
+            iy,
+            iw,
+            t.unix_milli(),
+        ]
+    };
+    let mut failures = Vec::new();
+    let cases = lines("gotime.jsonl");
+    for c in &cases {
+        let (go, rust) = match c["op"].as_str().unwrap() {
+            "date" => (ints(&c["out"]), fields(date_of(&ints(&c["in"])))),
+            "ms" => (ints(&c["out"]), fields(Time::from_ms(ints(&c["in"])[0]))),
+            "adddate" => {
+                let v = ints(&c["in"]);
+                (
+                    ints(&c["out"]),
+                    fields(Time::from_ms(v[0]).add_date(v[1], v[2], v[3])),
+                )
+            }
+            "sub" => {
+                let (a, b) = (date_of(&ints(&c["a"])), date_of(&ints(&c["b"])));
+                let go = vec![
+                    c["sub"].as_i64().unwrap(),
+                    i64::from(c["before"].as_bool().unwrap()),
+                ];
+                (go, vec![a.sub(b), i64::from(a.before(b))])
+            }
+            "add" => {
+                let a = date_of(&ints(&c["a"]));
+                (ints(&c["out"]), fields(a.add(c["d"].as_i64().unwrap())))
+            }
+            "parse" => {
+                let got = parse_clock(c["layout"].as_str().unwrap(), c["text"].as_str().unwrap());
+                let go = if c["ok"].as_bool().unwrap() {
+                    ints(&c["out"])
+                } else {
+                    vec![]
+                };
+                (go, got.map_or(vec![], |(h, m, s)| vec![h, m, s]))
+            }
+            op => panic!("unknown op {op}"),
+        };
+        if go != rust && failures.len() < 20 {
+            failures.push(format!("{c}: rust {rust:?}"));
+        }
+    }
+    assert!(
+        failures.is_empty(),
+        "of {} cases:\n{}",
+        cases.len(),
+        failures.join("\n")
+    );
+}
