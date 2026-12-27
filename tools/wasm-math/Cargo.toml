@@ -1,0 +1,15 @@
+# Builds xrs's port of Go's math package for wasm32, so that
+# scripts/check.sh can replay Go's answers (tests/data/go/math) in Node.
+# It shows the port gives the same bits in the browser as on amd64.
+[package]
+name = "xrs-wasm-math"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+path = "src/lib.rs"
+
+# Not part of xrs's build.
+[workspace]

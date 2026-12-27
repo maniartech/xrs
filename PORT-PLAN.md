@@ -15,8 +15,9 @@ The license itself is still deferred.
 | Step | State |
 |---|---|
 | X0 Scaffold | done (`2f265c2`) |
-| X1a Go runtime basics, `core` errors, `internal/utils` | done |
-| X1b Go's `math` package | next |
+| X1a Go runtime basics, `core` errors, `internal/utils` | done (`d0ef772`) |
+| X1b Go's `math` package | done: 39 functions bit-exact with Go amd64, on x86-64 and wasm32 (§7.1) |
+| X2 uexl-rs wiring | next |
 
 The table from `cargo test --test vectors -- --nocapture`:
 
@@ -266,7 +267,7 @@ that explains the Rust idioms with Go comparisons. Drop the notes if you don't w
 | **X3** | **logical + information** | ~490 | 26 functions. All 385 vectors are successes, and they test the `any`/`Value` handling every later step relies on. A good first real step. |
 | **X4** | **calc** | ~2,000 | 66 functions: rounding family, trig, combinatorics, roman/base (reuse old xrs where it matches), matrix (§7.2), `Sequence`/`MUnit` size caps, rand (§4.4). Curated cases first for `MMult`, `SUMXMY2`, `SumX2MY2`, `SumX2PY2`. |
 | **X5** | **text** | ~1,150 | 29 functions. Go strings are bytes; positions in xlib are runes or bytes depending on the function, so check each one. 33 panic vectors (Mid/Right/Replace/Search) become errors. `Find` needs curated cases. |
-| **X6** | **engineering** | ~1,350 | 54 functions: base conversions (`go_int` matters here: `Dec2Bin(Inf)`), bit ops, complex numbers (Go's `math/cmplx`; port the functions used), Bessel (`Jn`/`Yn` via `go/math.rs`, plus xlib's own series), `Convert`. |
+| **X6** | **engineering** | ~1,350 | 54 functions: base conversions (`go_int` matters here: `Dec2Bin(Inf)`), bit ops, complex numbers (Go's `math/cmplx`; port the functions used), Bessel (`Jn`/`Yn` via `src/go/math/`, plus xlib's own series), `Convert`. |
 | **X7** | **datetime** | ~1,350 | 26 functions. `time.Time` ⇄ Unix ms UTC, `AddDate` (overflow rules!), `DateValue`/`TimeValue` parsing, workday functions. Reuse uexl-rs's ported gotime where it fits. Curated cases for `DateDif`, `TimeValue`, `WorkDayIntl`, `NetworkDaysIntl`. |
 | **X8** | **statistics** | ~3,900 + gonum | 91 functions, the biggest step. Split it in two: **X8a** descriptive, ranking, regression and forecast functions; **X8b** distributions, using `special/` (§7.3). 21 functions need curated cases first (`Forecast*`, `Slope`, `Intercept`, `Pearson`, `Covariance*`, …). |
 | **X9** | **finance** | ~2,500 | 56 functions. Bonds, coupons and odd periods depend on X7. The iterative solvers (`Rate`, `Xirr`, yields) have to copy Go's start values, tolerances and iteration limits exactly, or the last bits drift. 24 functions have no success vector, so this step is mostly curated cases. |
@@ -353,6 +354,18 @@ Plan:
 3. **Result:** `go/math.rs`, pure Rust, used for every non-exact call in xrs. It gives the
    same bits on every target, and the same bits as the recorded Go. Go's source is BSD-3, so
    credit it in NOTICE.
+
+**Result of X1b (2026-12-27).** All 39 functions are ported and match Go bit for bit on
+200,000 cases each, natively and in a wasm32 build (`docs/learning/02-go-math.md`). The
+expectation above was mostly right, with two changes. First, every function needed a port of
+Go's own code: Rust std (glibc) differs from Go on 7–32% of inputs for most of them (`exp`
+7%, `pow` 26%, `tan` 32%). Second, Go's amd64 `Exp` uses FMA when the CPU has it, so Go's
+own answers depend on the CPU (4.8% of `exp` results change without FMA). xrs copies the
+FMA path with `f64::mul_add`, which is exact on every target. `Hypot` is assembly on amd64
+too, and was ported the same way. No `ulp:N` entries were needed.
+
+Still to port: **`math/cmplx`**, which engineering (X6) uses (`Sin`, `Cos`, `Tan`, `Cot`,
+`Sinh`, `Cosh`, `Log`, `Log10`, `Conj`). It is built on the functions above.
 
 If a function can't be made bit-exact cheaply, it gets a `ulp:N` entry in
 `divergences.toml` with the spike's numbers as the reason. That's an exception for one

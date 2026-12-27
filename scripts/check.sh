@@ -9,3 +9,13 @@ cargo test
 # The port must build for the browser, with no Go or JavaScript host.
 cargo build --lib --target wasm32-unknown-unknown
 cargo doc --no-deps --quiet
+# The math port must give Go's bits in the browser too (no hardware FMA
+# there: f64::mul_add is software). Needs Node; skipped without it.
+if command -v node >/dev/null; then
+    cargo build --quiet --release --target wasm32-unknown-unknown \
+        --manifest-path tools/wasm-math/Cargo.toml --target-dir target/wasm-math
+    node tools/wasm-math/run.mjs \
+        target/wasm-math/wasm32-unknown-unknown/release/xrs_wasm_math.wasm tests/data/go/math
+else
+    echo "node not found: skipping the wasm32 math replay"
+fi

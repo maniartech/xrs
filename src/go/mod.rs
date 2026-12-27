@@ -8,6 +8,7 @@
 
 pub(crate) mod fmt;
 pub(crate) mod int;
+pub(crate) mod math;
 pub(crate) mod parse;
 pub(crate) mod time;
 
