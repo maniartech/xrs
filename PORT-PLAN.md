@@ -18,7 +18,8 @@ The license itself is still deferred.
 | X1b Go's `math` package | done: 39 functions bit-exact with Go amd64, on x86-64 and wasm32 (§7.1) |
 | X2 uexl-rs wiring | done: `native` backend, REPL `xlib-native`, curated cases, differential test (§3.3, §4.3) |
 | X3 logical + information | done: 26 functions, all 396 vectors; 530k random calls match Go |
-| X4 calc | next (re-record from #33 first) |
+| Re-record from #33 | done: uexl-rs `c08b39d` builds xlib from `../x-fixes`; 4,239 vectors, 7 new names stubbed, NA's code applied |
+| X4 calc | next |
 
 The table from `cargo test --test vectors -- --nocapture`:
 
@@ -26,13 +27,13 @@ The table from `cargo test --test vectors -- --nocapture`:
 |---|---|---|
 | calc | 0/69 | 0/790 |
 | datetime | 0/28 | 0/252 |
-| engineering | 0/54 | 0/589 |
-| finance | 0/56 | 0/758 |
+| engineering | 0/55 | 0/603 |
+| finance | 0/62 | 0/842 |
 | information | 14/14 | 227/227 |
 | logical | 12/12 | 169/169 |
 | statistics | 0/91 | 0/1022 |
 | text | 0/29 | 0/334 |
-| **all** | **26/353** | **396/4141** |
+| **all** | **26/360** | **396/4239** |
 
 The vectors are from xlib `4740c9c`, synced from uexl-rs `8135ce2` (`tests/data/VERSION`).
 
@@ -317,11 +318,14 @@ most of calc aren't touched by #33. Before X4, re-record from the #33 branch.
 
 **Correction (X3):** #33 does touch information and logical. It adds the error code
 `not-available` (`core.ErrCodeNA`) and makes `NA()` return it; `IsNa`, `IsErr`,
-`ErrorType` (7) and `IfNA` learn to recognise it. X3 ports today's behaviour
-(`NA()` is `out-of-range`), which matches the recorded vectors. When the vectors are
-re-recorded from #33, apply the same few lines in `src/information/` and
-`src/logical/iferror_ifna.rs`, and add `ErrorCode::NotAvailable` to both xrs and uexl-rs's
-`xlib` (until then it would arrive as `Other("not-available")`).
+`ErrorType` (7) and `IfNA` learn to recognise it. X3 first ported `4740c9c`'s behaviour
+(`NA()` is `out-of-range`).
+
+**Done (re-record):** uexl-rs builds against `../x-fixes` and the vectors are recorded
+from it (4,239: 126 answers changed in 28 functions, 98 new for the 7 correctly spelled
+names, no call panics, nothing varies). Both crates have `ErrorCode::NotAvailable`; xrs's
+`na`, `na_like`, `error_type` and `if_na` use it. The 7 new functions are stubs, added by
+`tools/skeleton.py --add-missing`.
 
 ### 6.2 Panics
 

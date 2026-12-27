@@ -69,3 +69,45 @@ pub fn yeild_mat(
 ) -> Result<f64> {
     Err(Error::not_ported("finance.YeildMat"))
 }
+
+/// Go `finance.Yield`. Yield returns the yield for a periodic coupon security.
+///
+/// Go signature: `func Yield(settlement, maturity time.Time, rate, pr, redemption, frequency, basis float64) (float64, error)`
+pub fn yield_(
+    settlement: i64,
+    maturity: i64,
+    rate: f64,
+    pr: f64,
+    redemption: f64,
+    frequency: f64,
+    basis: f64,
+) -> Result<f64> {
+    Err(Error::not_ported("finance.Yield"))
+}
+
+/// Go `finance.YieldDisc`. YieldDisc returns the annual yield for a discounted security.
+///
+/// Go signature: `func YieldDisc(settlement, maturity time.Time, pr, redemption float64, basis float64) (float64, error)`
+pub fn yield_disc(
+    settlement: i64,
+    maturity: i64,
+    pr: f64,
+    redemption: f64,
+    basis: f64,
+) -> Result<f64> {
+    Err(Error::not_ported("finance.YieldDisc"))
+}
+
+/// Go `finance.YieldMat`. YieldMat returns the annual yield for a security that pays interest at maturity.
+///
+/// Go signature: `func YieldMat(settlement, maturity, issue time.Time, rate, pr, basis float64) (float64, error)`
+pub fn yield_mat(
+    settlement: i64,
+    maturity: i64,
+    issue: i64,
+    rate: f64,
+    pr: f64,
+    basis: f64,
+) -> Result<f64> {
+    Err(Error::not_ported("finance.YieldMat"))
+}

@@ -54,3 +54,36 @@ pub fn odd_l_yeild(
 ) -> Result<f64> {
     Err(Error::not_ported("finance.OddLYeild"))
 }
+
+/// Go `finance.OddFYield`. OddFYield returns the yield for a security with an odd first coupon period.
+///
+/// Go signature: `func OddFYield(settlement, maturity, issue, firstCoupon time.Time, rate, pr, redemption, frequency, basis float64) (float64, error)`
+pub fn odd_f_yield(
+    settlement: i64,
+    maturity: i64,
+    issue: i64,
+    first_coupon: i64,
+    rate: f64,
+    pr: f64,
+    redemption: f64,
+    frequency: f64,
+    basis: f64,
+) -> Result<f64> {
+    Err(Error::not_ported("finance.OddFYield"))
+}
+
+/// Go `finance.OddLYield`. OddLYield returns the yield for a security with an odd last coupon period.
+///
+/// Go signature: `func OddLYield(settlement, maturity, lastCoupon time.Time, rate, pr, redemption, frequency, basis float64) (float64, error)`
+pub fn odd_l_yield(
+    settlement: i64,
+    maturity: i64,
+    last_coupon: i64,
+    rate: f64,
+    pr: f64,
+    redemption: f64,
+    frequency: f64,
+    basis: f64,
+) -> Result<f64> {
+    Err(Error::not_ported("finance.OddLYield"))
+}

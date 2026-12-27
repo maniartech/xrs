@@ -1,6 +1,6 @@
 # xrs
 
-xlib, maniartech's Go library of Excel functions, ported to Rust: the same 353
+xlib, maniartech's Go library of Excel functions, ported to Rust: the same 360
 functions, with the same API as uexl-rs's `xlib` crate, and answers that match Go's
 bit for bit.
 

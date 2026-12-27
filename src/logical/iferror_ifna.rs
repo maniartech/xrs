@@ -13,17 +13,17 @@ pub fn if_error(val: &Value, fallback: &Value) -> Result<Value> {
     }))
 }
 
-/// Go `logical.IfNA`. IfNA returns fallback when val is xlib's stand-in for #N/A, else val.
+/// Go `logical.IfNA`. IfNA returns fallback when val is #N/A, else val.
 ///
 /// Go signature: `func IfNA(val any, fallback any) any`
 ///
-/// xlib (before maniartech/x#33) has no #N/A code: a `*core.Error` with
-/// code `out-of-range` (what `information.NA` returns) or `invalid-input`
-/// counts as #N/A. A plain Go error never does.
+/// #N/A is a `*core.Error` with code `not-available` (what `information.NA`
+/// returns); `out-of-range` and `invalid-input` count too, as missing data.
+/// A plain Go error never does.
 pub fn if_na(val: &Value, fallback: &Value) -> Result<Value> {
     Ok(through_go(match val {
         Value::Error {
-            code: ErrorCode::OutOfRange | ErrorCode::InvalidInput,
+            code: ErrorCode::NotAvailable | ErrorCode::OutOfRange | ErrorCode::InvalidInput,
             ..
         } => fallback,
         _ => val,

@@ -1,4 +1,4 @@
-//! Go package `github.com/maniartech/x/engineering` (54 functions).
+//! Go package `github.com/maniartech/x/engineering` (55 functions).
 
 mod bessel_func;
 mod bit_funcs;

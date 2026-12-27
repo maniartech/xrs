@@ -110,3 +110,10 @@ pub fn oct2dec(x: f64) -> Result<i64> {
 pub fn oct2hex(x: f64) -> Result<String> {
     Err(Error::not_ported("engineering.Oct2Hex"))
 }
+
+/// Go `engineering.ErfPrecise`. ErfPrecise returns the error function value for x, like Excel's ERF.PRECISE.
+///
+/// Go signature: `func ErfPrecise(x float64) float64`
+pub fn erf_precise(x: f64) -> Result<f64> {
+    Err(Error::not_ported("engineering.ErfPrecise"))
+}

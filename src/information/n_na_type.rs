@@ -12,7 +12,7 @@ pub fn error_type(v: &Value) -> Result<f64> {
     Ok(match v {
         Value::Error { code, .. } => match code {
             ErrorCode::DivideByZero => 2.0,
-            ErrorCode::OutOfRange | ErrorCode::InsufficientData => 7.0,
+            ErrorCode::NotAvailable | ErrorCode::OutOfRange | ErrorCode::InsufficientData => 7.0,
             ErrorCode::NumericOverflow | ErrorCode::ConvergenceFailure => 6.0,
             // invalid-input, type-mismatch, unsupported-type, every other
             // code, and a plain error (Unspecified).
@@ -58,9 +58,9 @@ pub fn n(v: &Value) -> Result<f64> {
 ///
 /// Go signature: `func NA() *core.Error`
 ///
-/// Before maniartech/x#33 it uses code `out-of-range` as a stand-in for #N/A.
+/// Excel's #N/A, with code `not-available`.
 pub fn na() -> Result<Option<Error>> {
-    Ok(Some(Error::new(ErrorCode::OutOfRange, "#N/A")))
+    Ok(Some(Error::new(ErrorCode::NotAvailable, "#N/A")))
 }
 
 /// Go `information.Type`. Type returns a simplified type code similar to Excel TYPE: 1 = number, 2 = text, 4 = logical, 16 = error, 64 = array

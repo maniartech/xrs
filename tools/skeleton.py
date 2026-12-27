@@ -7,6 +7,11 @@ Run once (step X0). The files it writes are then ported by hand, so running
 it again would overwrite real code: it refuses if src/<pkg>/ already exists.
 
     python3 tools/skeleton.py ../uexl-rs ../x
+
+When xlib gains functions later, --add-missing appends a stub for each one
+xrs doesn't have yet to the file for its Go file, and changes nothing else:
+
+    python3 tools/skeleton.py --add-missing ../uexl-rs ../x-fixes
 """
 import os
 import re
@@ -53,7 +58,45 @@ def module_name(stem):
     return re.sub(r"[^a-z0-9_]", "_", stem.lower())
 
 
+def stub(go_name, doc, sig):
+    return "\n".join(doc) + "\n" + sig + f'\n    Err(Error::not_ported("{go_name}"))\n}}'
+
+
+def add_missing(uexl_rs, xdir, root):
+    """Appends stubs for bound functions that xrs doesn't define yet."""
+    total = 0
+    for pkg in PKGS:
+        pdir = os.path.join(root, pkg)
+        files = go_files(xdir, pkg)
+        for go_name, doc, sig in parse_bindings(os.path.join(uexl_rs, "xlib", "src", pkg + ".rs")):
+            name = re.match(r"pub fn (\w+)", sig).group(1)
+            defined = any(
+                re.search(rf"^pub fn {name}\b", open(os.path.join(pdir, f)).read(), re.M)
+                for f in os.listdir(pdir)
+                if f.endswith(".rs")
+            )
+            if defined:
+                continue
+            mod = module_name(files[go_name.split(".", 1)[1]])
+            if mod == pkg:
+                mod += "_funcs"
+            path = os.path.join(pdir, mod + ".rs")
+            if not os.path.exists(path):
+                sys.exit(f"{path} doesn't exist; add the module by hand")
+            text = open(path).read()
+            if "Error::" not in text or "#![allow(unused_variables)]" not in text:
+                print(f"note: {path} may need `Error` imported and #![allow(unused_variables)]")
+            open(path, "a").write("\n" + stub(go_name, doc, sig) + "\n")
+            print(f"added {go_name} to {os.path.relpath(path, os.path.join(root, '..'))}")
+            total += 1
+    print(f"added {total} stubs")
+
+
 def main():
+    if sys.argv[1] == "--add-missing":
+        root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src")
+        add_missing(sys.argv[2], sys.argv[3], root)
+        return
     uexl_rs, xdir = sys.argv[1], sys.argv[2]
     root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src")
     total = 0
@@ -74,10 +117,7 @@ def main():
         mods = sorted(by_mod)
         for mod in mods:
             items = by_mod[mod]
-            body = "\n\n".join(
-                "\n".join(doc) + "\n" + sig + f'\n    Err(Error::not_ported("{go_name}"))\n}}'
-                for go_name, doc, sig in items
-            )
+            body = "\n\n".join(stub(go_name, doc, sig) for go_name, doc, sig in items)
             sigs = "\n".join(sig for _, _, sig in items)
             used = ["Error", "Result"] + [t for t in ("Complex", "Value") if re.search(rf"\b{t}\b", sigs)]
             go_file = files[items[0][0].split(".", 1)[1]] + ".go"

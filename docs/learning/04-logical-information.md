@@ -186,6 +186,7 @@ After the fix, 530,000 random calls (26 functions, 5 seeds × 4,096 cases each) 
   function has no parameters. It reads the parameter list from `PARAMS`, the table X2 added
   to `dispatch_gen.rs`.
 - **PR #33 does touch these packages.** It gives `NA()` a code of its own,
-  `not-available`, where today it borrows `out-of-range`. X3 matches the recorded vectors
-  (today's xlib). The few lines to change when the vectors are re-recorded from #33 are listed
-  in PORT-PLAN.md §6.1.
+  `not-available`, where `4740c9c` borrowed `out-of-range`. X3 first matched the old
+  vectors; after the re-record from #33 (just before X4), `na`, `na_like`, `error_type`
+  and `if_na` gained `ErrorCode::NotAvailable`, four lines in all, and the gate and the
+  differential test passed again.

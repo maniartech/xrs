@@ -53,6 +53,8 @@ pub enum ErrorCode {
     DimensionMismatch,
     /// `not-implemented`
     NotImplemented,
+    /// `not-available`: Excel's #N/A, as `information::na` returns it.
+    NotAvailable,
     /// A plain Go error without an xlib code.
     Unspecified,
     /// In the `xlib` crate: the Go code panicked. xrs never returns it.
@@ -76,6 +78,7 @@ impl ErrorCode {
             "convergence-failure" => Self::ConvergenceFailure,
             "dimension-mismatch" => Self::DimensionMismatch,
             "not-implemented" => Self::NotImplemented,
+            "not-available" => Self::NotAvailable,
             "" => Self::Unspecified,
             "panic" => Self::Panic,
             other => Self::Other(other.to_owned()),
@@ -96,6 +99,7 @@ impl ErrorCode {
             Self::ConvergenceFailure => "convergence-failure",
             Self::DimensionMismatch => "dimension-mismatch",
             Self::NotImplemented => "not-implemented",
+            Self::NotAvailable => "not-available",
             Self::Unspecified => "",
             Self::Panic => "panic",
             Self::Other(s) => s,

@@ -19,9 +19,9 @@ pub fn is_blank(v: &Value) -> Result<bool> {
 ///
 /// Go signature: `func IsErr(v any) bool`
 ///
-/// "NA" is xlib's stand-in for #N/A: a `*core.Error` with code
-/// `out-of-range` or `invalid-input` (see [`is_na`]). A plain Go error is
-/// always an error.
+/// "NA" is #N/A (code `not-available`), and the codes xlib treats as
+/// missing data, `out-of-range` and `invalid-input` (see [`is_na`]). A plain
+/// Go error is always an error.
 pub fn is_err(v: &Value) -> Result<bool> {
     Ok(match v {
         Value::Error { code, .. } => !na_like(code),
@@ -49,9 +49,9 @@ pub fn is_logical(v: &Value) -> Result<bool> {
 ///
 /// Go signature: `func IsNa(v any) bool`
 ///
-/// True for a `*core.Error` with code `out-of-range` (what [`super::na`]
-/// returns) or `invalid-input`. A plain Go error, whose code is
-/// [`ErrorCode::Unspecified`], never is.
+/// True for a `*core.Error` with code `not-available` (what [`super::na`]
+/// returns), and for `out-of-range` or `invalid-input` as missing data. A
+/// plain Go error, whose code is [`ErrorCode::Unspecified`], never is.
 pub fn is_na(v: &Value) -> Result<bool> {
     Ok(matches!(v, Value::Error { code, .. } if na_like(code)))
 }
@@ -79,7 +79,10 @@ pub fn is_text(v: &Value) -> Result<bool> {
     Ok(matches!(v, Value::Str(_)))
 }
 
-/// The codes xlib treats as #N/A (before maniartech/x#33 added its own).
+/// The codes xlib treats as #N/A: its own, and two it counts as missing data.
 fn na_like(code: &ErrorCode) -> bool {
-    matches!(code, ErrorCode::OutOfRange | ErrorCode::InvalidInput)
+    matches!(
+        code,
+        ErrorCode::NotAvailable | ErrorCode::OutOfRange | ErrorCode::InvalidInput
+    )
 }

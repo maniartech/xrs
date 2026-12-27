@@ -66,3 +66,10 @@ pub fn sln(cost: f64, salvage: f64, life: f64) -> Result<f64> {
 pub fn syd(cost: f64, salvage: f64, life: f64, per: f64) -> Result<f64> {
     Err(Error::not_ported("finance.SYD"))
 }
+
+/// Go `finance.PDuration`. PDuration returns the number of periods an investment at rate per period takes to grow from presentValue to futureValue, like Excel's PDURATION.
+///
+/// Go signature: `func PDuration(rate, presentValue, futureValue float64) (float64, error)`
+pub fn p_duration(rate: f64, present_value: f64, future_value: f64) -> Result<f64> {
+    Err(Error::not_ported("finance.PDuration"))
+}

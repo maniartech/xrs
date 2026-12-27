@@ -417,6 +417,9 @@ pub fn call(name: &str, a: &[J]) -> Option<Outcome> {
         "engineering.ErfPercise" => {
             outcome(xl::engineering::erf_percise(d_f64(&a[0])).map(|r0| vec![e_f64(&r0)]))
         }
+        "engineering.ErfPrecise" => {
+            outcome(xl::engineering::erf_precise(d_f64(&a[0])).map(|r0| vec![e_f64(&r0)]))
+        }
         "engineering.Erfc" => {
             outcome(xl::engineering::erfc(d_f64(&a[0])).map(|r0| vec![e_f64(&r0)]))
         }
@@ -733,6 +736,20 @@ pub fn call(name: &str, a: &[J]) -> Option<Outcome> {
             )
             .map(|r0| vec![e_f64(&r0)]),
         ),
+        "finance.OddFYield" => outcome(
+            xl::finance::odd_f_yield(
+                d_time(&a[0]),
+                d_time(&a[1]),
+                d_time(&a[2]),
+                d_time(&a[3]),
+                d_f64(&a[4]),
+                d_f64(&a[5]),
+                d_f64(&a[6]),
+                d_f64(&a[7]),
+                d_f64(&a[8]),
+            )
+            .map(|r0| vec![e_f64(&r0)]),
+        ),
         "finance.OddLPrice" => outcome(
             xl::finance::odd_l_price(
                 d_time(&a[0]),
@@ -759,8 +776,25 @@ pub fn call(name: &str, a: &[J]) -> Option<Outcome> {
             )
             .map(|r0| vec![e_f64(&r0)]),
         ),
+        "finance.OddLYield" => outcome(
+            xl::finance::odd_l_yield(
+                d_time(&a[0]),
+                d_time(&a[1]),
+                d_time(&a[2]),
+                d_f64(&a[3]),
+                d_f64(&a[4]),
+                d_f64(&a[5]),
+                d_f64(&a[6]),
+                d_f64(&a[7]),
+            )
+            .map(|r0| vec![e_f64(&r0)]),
+        ),
         "finance.PDuaration" => outcome(
             xl::finance::p_duaration(d_f64(&a[0]), d_f64(&a[1]), d_f64(&a[2]))
+                .map(|r0| vec![e_f64(&r0)]),
+        ),
+        "finance.PDuration" => outcome(
+            xl::finance::p_duration(d_f64(&a[0]), d_f64(&a[1]), d_f64(&a[2]))
                 .map(|r0| vec![e_f64(&r0)]),
         ),
         "finance.PMT" => outcome(
@@ -905,6 +939,39 @@ pub fn call(name: &str, a: &[J]) -> Option<Outcome> {
         ),
         "finance.YeildMat" => outcome(
             xl::finance::yeild_mat(
+                d_time(&a[0]),
+                d_time(&a[1]),
+                d_time(&a[2]),
+                d_f64(&a[3]),
+                d_f64(&a[4]),
+                d_f64(&a[5]),
+            )
+            .map(|r0| vec![e_f64(&r0)]),
+        ),
+        "finance.Yield" => outcome(
+            xl::finance::yield_(
+                d_time(&a[0]),
+                d_time(&a[1]),
+                d_f64(&a[2]),
+                d_f64(&a[3]),
+                d_f64(&a[4]),
+                d_f64(&a[5]),
+                d_f64(&a[6]),
+            )
+            .map(|r0| vec![e_f64(&r0)]),
+        ),
+        "finance.YieldDisc" => outcome(
+            xl::finance::yield_disc(
+                d_time(&a[0]),
+                d_time(&a[1]),
+                d_f64(&a[2]),
+                d_f64(&a[3]),
+                d_f64(&a[4]),
+            )
+            .map(|r0| vec![e_f64(&r0)]),
+        ),
+        "finance.YieldMat" => outcome(
+            xl::finance::yield_mat(
                 d_time(&a[0]),
                 d_time(&a[1]),
                 d_time(&a[2]),
@@ -1695,6 +1762,7 @@ pub const FUNCTIONS: &[&str] = &[
     "engineering.Delta",
     "engineering.Erf",
     "engineering.ErfPercise",
+    "engineering.ErfPrecise",
     "engineering.Erfc",
     "engineering.GetStep",
     "engineering.Hex2Dec",
@@ -1753,9 +1821,12 @@ pub const FUNCTIONS: &[&str] = &[
     "finance.Num2WordInd",
     "finance.OddFPrice",
     "finance.OddFYeild",
+    "finance.OddFYield",
     "finance.OddLPrice",
     "finance.OddLYeild",
+    "finance.OddLYield",
     "finance.PDuaration",
+    "finance.PDuration",
     "finance.PMT",
     "finance.PPMT",
     "finance.PV",
@@ -1775,6 +1846,9 @@ pub const FUNCTIONS: &[&str] = &[
     "finance.Yeild",
     "finance.YeildDisc",
     "finance.YeildMat",
+    "finance.Yield",
+    "finance.YieldDisc",
+    "finance.YieldMat",
     "information.ErrorType",
     "information.IsBlank",
     "information.IsErr",
@@ -2085,6 +2159,7 @@ pub const PARAMS: &[(&str, &[&str])] = &[
     ("engineering.Delta", &["float64", "float64"]),
     ("engineering.Erf", &["float64"]),
     ("engineering.ErfPercise", &["float64"]),
+    ("engineering.ErfPrecise", &["float64"]),
     ("engineering.Erfc", &["float64"]),
     ("engineering.GetStep", &["float64", "float64"]),
     ("engineering.Hex2Dec", &["string"]),
@@ -2257,6 +2332,20 @@ pub const PARAMS: &[(&str, &[&str])] = &[
         ],
     ),
     (
+        "finance.OddFYield",
+        &[
+            "time.Time",
+            "time.Time",
+            "time.Time",
+            "time.Time",
+            "float64",
+            "float64",
+            "float64",
+            "float64",
+            "float64",
+        ],
+    ),
+    (
         "finance.OddLPrice",
         &[
             "time.Time",
@@ -2282,7 +2371,21 @@ pub const PARAMS: &[(&str, &[&str])] = &[
             "float64",
         ],
     ),
+    (
+        "finance.OddLYield",
+        &[
+            "time.Time",
+            "time.Time",
+            "time.Time",
+            "float64",
+            "float64",
+            "float64",
+            "float64",
+            "float64",
+        ],
+    ),
     ("finance.PDuaration", &["float64", "float64", "float64"]),
+    ("finance.PDuration", &["float64", "float64", "float64"]),
     (
         "finance.PMT",
         &["float64", "float64", "float64", "float64", "float64"],
@@ -2362,6 +2465,33 @@ pub const PARAMS: &[(&str, &[&str])] = &[
     ),
     (
         "finance.YeildMat",
+        &[
+            "time.Time",
+            "time.Time",
+            "time.Time",
+            "float64",
+            "float64",
+            "float64",
+        ],
+    ),
+    (
+        "finance.Yield",
+        &[
+            "time.Time",
+            "time.Time",
+            "float64",
+            "float64",
+            "float64",
+            "float64",
+            "float64",
+        ],
+    ),
+    (
+        "finance.YieldDisc",
+        &["time.Time", "time.Time", "float64", "float64", "float64"],
+    ),
+    (
+        "finance.YieldMat",
         &[
             "time.Time",
             "time.Time",

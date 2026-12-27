@@ -1,4 +1,4 @@
-//! Go package `github.com/maniartech/x/finance` (56 functions).
+//! Go package `github.com/maniartech/x/finance` (62 functions).
 
 mod bond_yield;
 mod bonds;
