@@ -4128,3 +4128,14 @@
 {"args":["2024-01-31"],"err":{"code":"invalid-input","message":"[invalid-input] cannot convert text to number"},"fn":"text.Value"}
 {"args":["-7.5"],"fn":"text.Value","ok":["-7.5"]}
 {"args":["A1b2"],"err":{"code":"invalid-input","message":"[invalid-input] cannot convert text to number"},"fn":"text.Value"}
+{"args":[true,{"map":[["b",{"num":"1"}],["a",{"num":"2"}],["b",{"num":"3"}]]},null],"fn":"logical.If","note":"a map comes back from Go deduplicated (last wins) and sorted","ok":[{"map":[["a",{"num":"2"}],["b",{"num":"3"}]]}],"src":"curated"}
+{"args":[false,null,[{"map":[["c",null],["a",{"map":[["z",true],["y",false]]}]]}]],"fn":"logical.If","note":"nested maps are normalised too","ok":[[{"map":[["a",{"map":[["y",false],["z",true]]}],["c",null]]}]],"src":"curated"}
+{"args":[{"error":{"code":"divide-by-zero","message":"division by zero"}},{"map":[["c",null],["a",null]]}],"fn":"logical.IfError","note":"the fallback map comes back sorted","ok":[{"map":[["a",null],["c",null]]}],"src":"curated"}
+{"args":[{"map":[["a",{"map":[["b",null],["a",null]]}]]},null],"fn":"logical.IfNA","note":"a non-NA value passes through Go","ok":[{"map":[["a",{"map":[["a",null],["b",null]]}]]}],"src":"curated"}
+{"args":[[[null],{"map":[["b",null],["a",null]]}]],"fn":"logical.Ifs","note":"a truthy array condition","ok":[{"map":[["a",null],["b",null]]}],"src":"curated"}
+{"args":[null,[null,{"map":[["a",null],["a",{"int":1}]]},null]],"fn":"logical.Switch","note":"nil matches nil through %v; duplicate key","ok":[{"map":[["a",{"int":1}]]}],"src":"curated"}
+{"args":[{"num":"NaN"},[{"num":"NaN"},"same","different"]],"fn":"logical.Switch","note":"float64 against float64 compares with ==, so NaN never matches","ok":["different"],"src":"curated"}
+{"args":["2.5",[{"num":"2.5"},"text match","none"]],"fn":"logical.Switch","note":"string against float64 falls back to %v","ok":["text match"],"src":"curated"}
+{"args":[{"int":3},[{"num":"3"},"int matches float","none"]],"fn":"logical.Switch","note":"int against float64 compares as float64","ok":["int matches float"],"src":"curated"}
+{"args":[{"map":[["k",{"int":1}],["k",{"int":2}]]},[{"map":[["k",{"int":2}]]},"maps match through %v","none"]],"fn":"logical.Switch","note":"%v prints the deduplicated map","ok":["maps match through %v"],"src":"curated"}
+{"args":[{"error":{"code":"out-of-range","message":"#N/A"}},["[out-of-range] #N/A","error text","none"]],"fn":"logical.Switch","note":"an error prints as Error()","ok":["error text"],"src":"curated"}

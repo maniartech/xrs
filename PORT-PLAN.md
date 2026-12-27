@@ -17,7 +17,8 @@ The license itself is still deferred.
 | X1a Go runtime basics, `core` errors, `internal/utils` | done (`d0ef772`) |
 | X1b Go's `math` package | done: 39 functions bit-exact with Go amd64, on x86-64 and wasm32 (§7.1) |
 | X2 uexl-rs wiring | done: `native` backend, REPL `xlib-native`, curated cases, differential test (§3.3, §4.3) |
-| X3 logical + information | next |
+| X3 logical + information | done: 26 functions, all 396 vectors; 530k random calls match Go |
+| X4 calc | next (re-record from #33 first) |
 
 The table from `cargo test --test vectors -- --nocapture`:
 
@@ -27,11 +28,11 @@ The table from `cargo test --test vectors -- --nocapture`:
 | datetime | 0/28 | 0/252 |
 | engineering | 0/54 | 0/589 |
 | finance | 0/56 | 0/758 |
-| information | 0/14 | 0/227 |
-| logical | 0/12 | 0/158 |
+| information | 14/14 | 227/227 |
+| logical | 12/12 | 169/169 |
 | statistics | 0/91 | 0/1022 |
 | text | 0/29 | 0/334 |
-| **all** | **0/353** | **0/4130** |
+| **all** | **26/353** | **396/4141** |
 
 The vectors are from xlib `4740c9c`, synced from uexl-rs `8135ce2` (`tests/data/VERSION`).
 
@@ -201,7 +202,8 @@ local, and by git later.
 | not in `ported.txt` | return `not-implemented`. That catches a function that was ported but not listed, and one that was listed by mistake. |
 
 **Coverage floor:** a function can't go into `ported.txt` unless it has at least 3 success
-vectors, counting curated ones (§4.3).
+vectors, counting curated ones (§4.3). A function with no parameters (`True`, `False`, `NA`)
+has only one possible call, so one is enough (changed in X3).
 
 The test ends with a progress table (`calc 41/66 functions, 512/790 vectors …`), which
 `PORT-PLAN.md` copies into its status section.
@@ -312,6 +314,14 @@ uexl-rs port, Rust came out at roughly the same length as Go.
 
 **Decided: A.** Start X0–X3 on the current vectors, since logical, information and
 most of calc aren't touched by #33. Before X4, re-record from the #33 branch.
+
+**Correction (X3):** #33 does touch information and logical. It adds the error code
+`not-available` (`core.ErrCodeNA`) and makes `NA()` return it; `IsNa`, `IsErr`,
+`ErrorType` (7) and `IfNA` learn to recognise it. X3 ports today's behaviour
+(`NA()` is `out-of-range`), which matches the recorded vectors. When the vectors are
+re-recorded from #33, apply the same few lines in `src/information/` and
+`src/logical/iferror_ifna.rs`, and add `ErrorCode::NotAvailable` to both xrs and uexl-rs's
+`xlib` (until then it would arrive as `Other("not-available")`).
 
 ### 6.2 Panics
 

@@ -257,7 +257,7 @@ pub(crate) fn format_int(i: i64, base: u32) -> Option<String> {
 /// | `DateTime` | `time.Time` (UTC) | `2024-01-01 00:00:00.5 +0000 UTC` |
 /// | `Error` | `*core.Error` or plain `error` | `Error()`: `[code] message`, or the plain message |
 /// | `Array` | `[]any` | `[a b c]` |
-/// | `Map` | `map[string]any` | `map[k1:v1 k2:v2]`, keys sorted |
+/// | `Map` | `map[string]any` | `map[k1:v1 k2:v2]`, keys sorted, the last of a repeated key |
 /// | `Other` | anything else | its recorded text |
 pub(crate) fn value_v(v: &Value) -> String {
     let mut out = String::new();
@@ -295,11 +295,9 @@ pub(crate) fn write_value_v(out: &mut String, v: &Value) {
             out.push(']');
         }
         Value::Map(pairs) => {
-            // fmt prints maps sorted by key.
-            let mut sorted: Vec<&(String, Value)> = pairs.iter().collect();
-            sorted.sort_by(|a, b| a.0.cmp(&b.0));
+            // fmt prints maps sorted by key, and a Go map holds each key once.
             out.push_str("map[");
-            for (i, (k, v)) in sorted.into_iter().enumerate() {
+            for (i, (k, v)) in super::any::go_map(pairs).into_iter().enumerate() {
                 if i > 0 {
                     out.push(' ');
                 }

@@ -4,3 +4,31 @@
 # listed here to match Go exactly, and every other function to return
 # `not-implemented`. A function needs at least 3 success vectors before it
 # can be listed (curated cases count; PORT-PLAN.md §4.3).
+
+# X3: logical and information
+information.ErrorType
+information.IsBlank
+information.IsErr
+information.IsError
+information.IsEven
+information.IsLogical
+information.IsNa
+information.IsNonText
+information.IsNumber
+information.IsOdd
+information.IsText
+information.N
+information.NA
+information.Type
+logical.And
+logical.Boolish
+logical.False
+logical.If
+logical.IfError
+logical.IfNA
+logical.Ifs
+logical.Not
+logical.Or
+logical.Switch
+logical.True
+logical.Xor

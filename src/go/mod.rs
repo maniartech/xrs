@@ -6,6 +6,7 @@
 //! answers into `tests/data/go/`, and `tests.rs` checks these modules
 //! against them.
 
+pub(crate) mod any;
 pub(crate) mod fmt;
 pub(crate) mod int;
 pub(crate) mod math;

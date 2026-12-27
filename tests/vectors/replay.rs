@@ -13,6 +13,7 @@
 //! - A Rust panic is always a failure.
 //! - A ported function needs at least [`MIN_SUCCESS_VECTORS`] success
 //!   vectors. A function with fewer gets curated cases first (PORT-PLAN.md §4.3).
+//!   A function with no parameters has only one possible call, so one is enough.
 //! - A vector where Go panicked accepts any error: Rust must not panic, and
 //!   it can't reproduce Go's panic message.
 //! - A divergence that no ported vector uses, or whose vector matches Go
@@ -175,9 +176,13 @@ pub fn replay() {
     }
     for f in &ported {
         let n = successes.get(f).copied().unwrap_or(0);
-        if !NONDETERMINISTIC.contains(&f.as_str()) && n < MIN_SUCCESS_VECTORS {
+        let nullary = dispatch_gen::PARAMS
+            .iter()
+            .any(|(name, params)| name == f && params.is_empty());
+        let need = if nullary { 1 } else { MIN_SUCCESS_VECTORS };
+        if !NONDETERMINISTIC.contains(&f.as_str()) && n < need {
             failures.push(format!(
-                "{f}: only {n} success vectors (need {MIN_SUCCESS_VECTORS}); add curated cases before porting it"
+                "{f}: only {n} success vectors (need {need}); add curated cases before porting it"
             ));
         }
     }
