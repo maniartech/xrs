@@ -1,0 +1,6 @@
+# Functions ported to Rust, one "pkg.Func" (Go name) per line.
+#
+# The vector replay (tests/vectors.rs) requires every vector of a function
+# listed here to match Go exactly, and every other function to return
+# `not-implemented`. A function needs at least 3 success vectors before it
+# can be listed (curated cases count; PORT-PLAN.md §4.3).

@@ -1,38 +1,35 @@
-// use crate::helpers::math::modf;
+//! Go `calc/ceiling.go`.
 
-pub fn ceiling(number: f64, significance: f64) -> f64 {
-    let round: f64;
-    // do mod from the math module and get the decimal part
-    let decimal_part: f64 = number % significance;
+// Stub file: every function returns `not-implemented` until it is ported.
+// Remove this allow when the last stub here is gone.
+#![allow(unused_variables)]
 
-    if decimal_part >= 0.0 {
-        round = (number / significance).ceil();
-    } else {
-        round = (number / significance).floor() + 1.0;
-    }
+use crate::{Error, Result};
 
-    round * significance // result
+/// Go `calc.Ceiling`. Ceiling function rounds up the given number to the nearest multiple of significance.
+///
+/// Go signature: `func Ceiling(number, significance float64) float64`
+pub fn ceiling(number: f64, significance: f64) -> Result<f64> {
+    Err(Error::not_ported("calc.Ceiling"))
 }
 
-pub fn ceiling_math(number: f64, significance: f64, mode: f64) -> f64 {
-    let round: f64;
+/// Go `calc.CeilingMath`. CeilingMath function rounds up the given number to the nearest multiple of significance.
+///
+/// Go signature: `func CeilingMath(number float64, significance, mode float64) float64`
+pub fn ceiling_math(number: f64, significance: f64, mode: f64) -> Result<f64> {
+    Err(Error::not_ported("calc.CeilingMath"))
+}
 
-    let decimal_part = number % significance;
+/// Go `calc.CeilingPrecise`. CeilingPrecise Returns a number that is rounded up to the nearest integer or to the nearest multiple of significance.
+///
+/// Go signature: `func CeilingPrecise(number, significance float64) float64`
+pub fn ceiling_precise(number: f64, significance: f64) -> Result<f64> {
+    Err(Error::not_ported("calc.CeilingPrecise"))
+}
 
-    // Depending on the mode value the number is rounded up or down
-    if mode >= 0.0 {
-        if decimal_part >= 0.0 {
-            round = (number / significance).ceil();
-        } else {
-            round = (number / significance).floor() + 1.0;
-        }
-    } else {
-        if decimal_part >= 0.0 {
-            round = (number / significance).floor();
-        } else {
-            round = (number / significance).ceil() - 1.0;
-        }
-    }
-
-    round * significance
+/// Go `calc.IsoCeiling`. IsoCeiling function rounds up the given number to the nearest multiple of significance.
+///
+/// Go signature: `func IsoCeiling(number float64, significance float64) float64`
+pub fn iso_ceiling(number: f64, significance: f64) -> Result<f64> {
+    Err(Error::not_ported("calc.IsoCeiling"))
 }

@@ -1,0 +1,47 @@
+//! Go package `github.com/maniartech/x/finance` (56 functions).
+
+mod bond_yield;
+mod bonds;
+mod coupon;
+mod db;
+mod digit_to_word;
+mod disc;
+mod dollar;
+mod format_money;
+mod fv;
+mod issue;
+mod mirr;
+mod nper;
+mod odd_period;
+mod pmt;
+mod pv;
+mod shorts;
+mod t_bill;
+mod to_inr;
+mod to_int;
+mod to_word;
+mod vdb;
+mod xirr;
+
+pub use bond_yield::*;
+pub use bonds::*;
+pub use coupon::*;
+pub use db::*;
+pub use digit_to_word::*;
+pub use disc::*;
+pub use dollar::*;
+pub use format_money::*;
+pub use fv::*;
+pub use issue::*;
+pub use mirr::*;
+pub use nper::*;
+pub use odd_period::*;
+pub use pmt::*;
+pub use pv::*;
+pub use shorts::*;
+pub use t_bill::*;
+pub use to_inr::*;
+pub use to_int::*;
+pub use to_word::*;
+pub use vdb::*;
+pub use xirr::*;

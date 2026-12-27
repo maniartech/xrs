@@ -1,0 +1,114 @@
+//! [`Error`] and [`ErrorCode`]: xlib's `core.Error`, as the `xlib` crate
+//! models it.
+
+use std::fmt;
+
+/// The result of every xlib function.
+pub type Result<T, E = Error> = std::result::Result<T, E>;
+
+/// An error from an xlib function.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Error {
+    /// What kind of error (xlib's `core.ErrorCode`).
+    pub code: ErrorCode,
+    /// The message Go's `err.Error()` gives, e.g.
+    /// `"[invalid-input] invalid input"`. The port copies Go's wording.
+    pub message: String,
+}
+
+impl fmt::Display for Error {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(&self.message)
+    }
+}
+
+impl std::error::Error for Error {}
+
+/// xlib's error codes (`core.ErrorCode` in Go).
+///
+/// [`ErrorCode::Panic`] exists so the type matches the `xlib` crate's; xrs
+/// never returns it.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[non_exhaustive]
+pub enum ErrorCode {
+    /// `invalid-input`
+    InvalidInput,
+    /// `divide-by-zero`
+    DivideByZero,
+    /// `out-of-range`
+    OutOfRange,
+    /// `type-mismatch`
+    TypeMismatch,
+    /// `insufficient-data`
+    InsufficientData,
+    /// `numeric-overflow`
+    NumericOverflow,
+    /// `unsupported-type`
+    UnsupportedType,
+    /// `convergence-failure`
+    ConvergenceFailure,
+    /// `dimension-mismatch`
+    DimensionMismatch,
+    /// `not-implemented`
+    NotImplemented,
+    /// A plain Go error without an xlib code.
+    Unspecified,
+    /// In the `xlib` crate: the Go code panicked. xrs never returns it.
+    Panic,
+    /// A code this version doesn't know.
+    Other(String),
+}
+
+impl ErrorCode {
+    /// Parses a Go error code; `""` is [`ErrorCode::Unspecified`].
+    #[must_use]
+    pub fn from_go(code: &str) -> Self {
+        match code {
+            "invalid-input" => Self::InvalidInput,
+            "divide-by-zero" => Self::DivideByZero,
+            "out-of-range" => Self::OutOfRange,
+            "type-mismatch" => Self::TypeMismatch,
+            "insufficient-data" => Self::InsufficientData,
+            "numeric-overflow" => Self::NumericOverflow,
+            "unsupported-type" => Self::UnsupportedType,
+            "convergence-failure" => Self::ConvergenceFailure,
+            "dimension-mismatch" => Self::DimensionMismatch,
+            "not-implemented" => Self::NotImplemented,
+            "" => Self::Unspecified,
+            "panic" => Self::Panic,
+            other => Self::Other(other.to_owned()),
+        }
+    }
+
+    /// The Go spelling of the code (`""` for [`ErrorCode::Unspecified`]).
+    #[must_use]
+    pub fn as_go(&self) -> &str {
+        match self {
+            Self::InvalidInput => "invalid-input",
+            Self::DivideByZero => "divide-by-zero",
+            Self::OutOfRange => "out-of-range",
+            Self::TypeMismatch => "type-mismatch",
+            Self::InsufficientData => "insufficient-data",
+            Self::NumericOverflow => "numeric-overflow",
+            Self::UnsupportedType => "unsupported-type",
+            Self::ConvergenceFailure => "convergence-failure",
+            Self::DimensionMismatch => "dimension-mismatch",
+            Self::NotImplemented => "not-implemented",
+            Self::Unspecified => "",
+            Self::Panic => "panic",
+            Self::Other(s) => s,
+        }
+    }
+}
+
+impl Error {
+    /// The error every not-yet-ported function returns. Its message differs
+    /// from Go's own `not-implemented` errors (`calc.Aggregate` has one), so a
+    /// stub listed in `tests/ported.txt` by mistake fails the replay.
+    pub(crate) fn not_ported(go_name: &str) -> Self {
+        Self {
+            code: ErrorCode::NotImplemented,
+            message: format!("[not-implemented] {go_name} is not ported to xrs yet"),
+        }
+    }
+}

@@ -1,0 +1,15 @@
+# The only places where xrs may answer differently from Go. Empty is the goal
+# (PORT-PLAN.md §6: port against maniartech/x#33 and match Go exactly).
+#
+# Each entry names one vector by its function and arguments:
+#
+#   [[allow]]
+#   fn     = "calc.Gamma"
+#   args   = '["171.5"]'          # the vector's "args", as JSON
+#   expect = "ulp:1"              # any-error | ulp:N | result
+#   want   = '{"ok":["..."]}'     # only with expect = "result"
+#   reason = "why Rust differs here"
+#   issue  = "maniartech/x#NN"    # optional
+#
+# The replay fails on an entry no ported vector uses, and on one whose vector
+# already matches Go.

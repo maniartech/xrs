@@ -1,11 +1,32 @@
 [package]
 name = "xrs"
 version = "0.1.0"
-edition = "2021"
+edition = "2024"
+rust-version = "1.85"
+description = "xlib, maniartech's Excel function library, ported from Go to Rust"
+# License deferred (PORT-PLAN.md §8): this is a port of xlib, which is
+# AGPL-3.0 or commercial. Kept local and unpublished until that's settled.
+publish = false
 
-# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+[lib]
+bench = false
 
 [dependencies]
+# None: the port is pure Rust, std only.
 
 [dev-dependencies]
-criterion = { version = "0.4", features = ["html_reports"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }
+toml = "0.8"
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+# Go panics on a bad index; the port must return an error instead.
+indexing_slicing = "deny"
+# The API copies xlib's Go signatures, some of which take 8+ arguments.
+too_many_arguments = "allow"
