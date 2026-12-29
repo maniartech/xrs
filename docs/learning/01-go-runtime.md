@@ -51,8 +51,11 @@ close. Go picks the one whose last digit is even, and Rust picks the larger. `fm
 now detects that exact-halfway case and picks the even one. The probe adds 400 such ties
 on purpose; without the fix, 180 of them fail.
 
-uexl-rs's `fmt_go.rs`, which this module came from, has the same bug. It could show up
-in UExL's own number printing.
+uexl-rs's `fmt_go.rs`, which this module came from, had the same bug, in UExL's own
+number printing: `str(597144756041918.25)`. Its fix (uexl-rs `1a84ee6`) detects the tie
+from the bits instead of printing the exact value: with f = m·2^p and m odd, f is exactly
+halfway at n digits when p < 0 and p = exp − n. That is up to 200× faster than the
+800-digit `format!` here, on the floats that need checking.
 
 `xutils/` in the probe is a **verbatim copy** of xlib's `internal/utils`, because Go
 won't let another module import an `internal` package. The probe compares the copy with
