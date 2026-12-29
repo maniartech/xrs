@@ -18,6 +18,12 @@ bench = false
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["float_roundtrip"] }
 toml = "0.8"
+# benches/vs_go.rs only: the Go-vs-xrs benchmark (scripts/bench-vs-go.sh).
+criterion = { version = "0.5", default-features = false, features = ["cargo_bench_support"] }
+
+[[bench]]
+name = "vs_go"
+harness = false
 
 [lints.rust]
 unsafe_code = "forbid"
